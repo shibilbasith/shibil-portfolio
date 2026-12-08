@@ -1,13 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Broadcast, Sparkle, Storefront, Wrench, type Icon } from "@phosphor-icons/react";
+import { ArrowUpRight, Broadcast, CaretDown, Sparkle, Storefront, Wrench, type Icon } from "@phosphor-icons/react";
 import { buildCategories, moreBuilds, type Build } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { WashTile, WashTileIcon, type WashTone } from "@/components/ui/WashTile";
 
 type Category = (typeof buildCategories)[number];
+
+/** How many builds show before "Show more". */
+const LIMIT = 6;
 
 /** Each category gets its own ink and icon, so the wash also tells you what kind of build it is. */
 const CATEGORY_STYLE: Record<Build["category"], { tone: WashTone; icon: Icon }> = {
@@ -20,8 +24,25 @@ const CATEGORY_STYLE: Record<Build["category"], { tone: WashTone; icon: Icon }> 
 /** Filterable index of smaller builds. Cards re-flow with shared layout animations and flood with ink on hover. */
 export function MoreBuilds() {
   const [cat, setCat] = useState<Category>("All");
+  const [expanded, setExpanded] = useState(false);
   const reduce = useReducedMotion();
-  const shown = cat === "All" ? moreBuilds : moreBuilds.filter((b) => b.category === cat);
+  const listRef = useRef<HTMLUListElement>(null);
+  const filtered = cat === "All" ? moreBuilds : moreBuilds.filter((b) => b.category === cat);
+  const hidden = Math.max(0, filtered.length - LIMIT);
+  const shown = expanded ? filtered : filtered.slice(0, LIMIT);
+
+  const toggle = () => {
+    if (expanded) {
+      // Collapsing removes rows above the button; bring the grid back into view if its top scrolled away.
+      const el = listRef.current;
+      if (el && el.getBoundingClientRect().top < 0) {
+        const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o: object) => void } }).__lenis;
+        if (lenis) lenis.scrollTo(el, { offset: -140, duration: reduce ? 0 : 0.9 });
+        else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+    }
+    setExpanded((v) => !v);
+  };
 
   return (
     <div>
@@ -35,7 +56,10 @@ export function MoreBuilds() {
                 key={c}
                 type="button"
                 aria-pressed={on}
-                onClick={() => setCat(c)}
+                onClick={() => {
+                  setCat(c);
+                  setExpanded(false);
+                }}
                 className={cn(
                   "relative h-10 rounded-full px-4 text-[14px] font-medium transition-colors",
                   on ? "text-paper" : "text-ink-2 hover:text-ink",
@@ -58,7 +82,7 @@ export function MoreBuilds() {
         </div>
       </LayoutGroup>
 
-      <motion.ul layout={!reduce} className="wash-grid mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
+      <motion.ul ref={listRef} id="more-builds-list" layout={!reduce} className="wash-grid mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((b) => {
             const { tone, icon: CategoryIcon } = CATEGORY_STYLE[b.category];
@@ -107,6 +131,25 @@ export function MoreBuilds() {
           })}
         </AnimatePresence>
       </motion.ul>
+
+      {hidden > 0 && (
+        <div className="mt-8 flex justify-center">
+          <MagneticButton
+            onClick={toggle}
+            aria-expanded={expanded}
+            aria-controls="more-builds-list"
+            className="h-12 items-center rounded-full border border-line-strong bg-card px-6 text-[15px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper"
+          >
+            {expanded ? "Show less" : `Show ${hidden} more`}
+            <CaretDown
+              size={16}
+              weight="bold"
+              aria-hidden="true"
+              className={cn("transition-transform duration-300", expanded ? "rotate-180" : "group-hover:translate-y-0.5")}
+            />
+          </MagneticButton>
+        </div>
+      )}
     </div>
   );
 }

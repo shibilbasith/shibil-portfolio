@@ -1,8 +1,8 @@
-import { ArrowDown, ArrowUpRight, Check, DownloadSimple, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, DownloadSimple, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { profile } from "@/content/site";
 import { Doodle } from "@/components/doodle/Doodle";
-import { LiquidGlassLink } from "@/components/ui/LiquidGlassLink";
 import { Reveal } from "@/components/ui/Reveal";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { BackToTop } from "./BackToTop";
 import { BouncyText } from "./BouncyText";
 import { CopyEmail } from "./CopyEmail";
@@ -55,31 +55,29 @@ export function Contact() {
           <ul className="mt-10 flex flex-wrap gap-2">
             {socials.map(({ label, href, icon: Icon }) => (
               <li key={label}>
-                <a
+                <MagneticButton
                   href={href}
-                  target="_blank"
-                  rel="noopener"
-                  className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-card px-5 text-[15px] font-medium text-ink ring-1 ring-line transition-colors hover:bg-ink hover:text-paper active:scale-[0.98]"
+                  external
+                  className="h-12 items-center rounded-full bg-card px-5 text-[15px] font-medium text-ink ring-1 ring-line transition-colors hover:bg-ink hover:text-paper"
+                  innerClassName="gap-2.5"
                 >
                   <Icon size={19} weight="bold" />
                   {label}
                   <ArrowUpRight size={14} weight="bold" className="opacity-50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
-                </a>
+                </MagneticButton>
               </li>
             ))}
             <li>
-              <LiquidGlassLink
+              <MagneticButton
                 href={profile.resume}
                 download={resumeFile}
-                accessibleName="Download resume (PDF)"
-                label="Resume"
-                busyLabel="Saving PDF"
-                doneLabel="Downloaded"
-                doneAnnouncement="Resume downloaded"
-                icon={<DownloadSimple size={19} weight="bold" />}
-                busyIcon={<ArrowDown size={16} weight="bold" />}
-                doneIcon={<Check size={17} weight="bold" />}
-              />
+                aria-label="Download resume (PDF)"
+                className="h-12 items-center rounded-full bg-card px-5 text-[15px] font-medium text-ink ring-1 ring-line transition-colors hover:bg-ink hover:text-paper"
+                innerClassName="gap-2.5"
+              >
+                <DownloadSimple size={19} weight="bold" />
+                Resume
+              </MagneticButton>
             </li>
           </ul>
         </Reveal>

@@ -1,4 +1,4 @@
-import { Briefcase, Flask, Trophy } from "@phosphor-icons/react/dist/ssr";
+import { Flask, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { about, experience } from "@/content/site";
 import { Annotate } from "@/components/doodle/Annotate";
 import { Reveal } from "@/components/ui/Reveal";
@@ -33,22 +33,19 @@ export function Experience() {
       <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <Reveal className="lg:sticky lg:top-28">
-            <div className="rounded-[28px] border border-line bg-card p-7">
-              <span className="grid size-12 place-items-center rounded-full bg-ink text-paper">
-                <Briefcase size={22} weight="bold" />
-              </span>
-              <p className="mt-6 font-display text-[28px] font-bold leading-[1.05] tracking-tight text-ink">
+            <div className="rounded-[24px] border border-line bg-card px-6 py-5">
+              <p className="font-display text-[26px] font-bold leading-[1.05] tracking-tight text-ink">
                 {experience.company}
               </p>
-              <p className="mt-2 text-[16px] text-ink-2">{experience.role}</p>
-              <p className="mt-5 flex flex-wrap items-center gap-x-3.5 font-mono text-[13px] text-ink-3">
+              <p className="mt-1 text-[15px] leading-snug text-ink-2">{experience.role}</p>
+              <p className="mt-3 flex flex-wrap items-center gap-x-3.5 font-mono text-[13px] text-ink-3">
                 <span>{experience.start} to</span>
                 <Annotate type="circle" tone="pen" delay={700} padding={[3, 7]} iterations={1}>
                   <span className="text-ink">present</span>
                 </Annotate>
               </p>
-              <p className="mt-1 font-mono text-[13px] text-ink-3">{experience.place}</p>
-              <div className="mt-7 flex items-center gap-3 rounded-2xl bg-marker px-4 py-3 text-marker-ink">
+              <p className="mt-0.5 font-mono text-[13px] text-ink-3">{experience.place}</p>
+              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-marker px-4 py-2.5 text-marker-ink">
                 <Trophy size={20} weight="fill" className="shrink-0" />
                 <p className="text-[14px] font-medium leading-snug">
                   {about.award.title}, four times running

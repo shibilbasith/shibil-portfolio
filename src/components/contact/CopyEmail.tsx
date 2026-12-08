@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy } from "@phosphor-icons/react";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 /** The email address as a big mailto link, plus a copy button with handwritten feedback. */
 export function CopyEmail({ email }: { email: string }) {
@@ -33,14 +34,13 @@ export function CopyEmail({ email }: { email: string }) {
         <span className="absolute -bottom-1 left-0 h-[3px] w-full origin-left scale-x-0 rounded-full bg-pen transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
       </a>
       <div className="relative">
-        <button
-          type="button"
+        <MagneticButton
           onClick={copy}
           aria-label="Copy email address"
-          className="grid size-12 place-items-center rounded-full border border-line-strong text-ink transition-colors hover:bg-ink hover:text-paper active:scale-95"
+          className="size-12 items-center justify-center rounded-full border border-line-strong text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           {state === "copied" ? <Check size={20} weight="bold" /> : <Copy size={20} weight="bold" />}
-        </button>
+        </MagneticButton>
         <AnimatePresence>
           {state !== "idle" && (
             <motion.span

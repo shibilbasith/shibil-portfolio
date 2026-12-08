@@ -69,13 +69,13 @@ export function Hero() {
               Email me
               <ArrowUpRight size={18} weight="bold" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </MagneticButton>
-            <a
+            <MagneticButton
               href="#work"
-              className="group inline-flex h-[52px] items-center gap-2 rounded-full border border-line-strong px-6 text-[16px] font-medium text-ink transition-colors hover:border-ink active:scale-[0.98]"
+              className="h-[52px] items-center rounded-full border border-line-strong px-6 text-[16px] font-medium text-ink transition-colors hover:border-ink"
             >
               See work
               <ArrowDown size={17} weight="bold" className="transition-transform duration-300 group-hover:translate-y-0.5" />
-            </a>
+            </MagneticButton>
           </div>
         </Reveal>
       </div>

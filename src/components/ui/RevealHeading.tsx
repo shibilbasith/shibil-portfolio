@@ -6,7 +6,8 @@ import { cn } from "@/lib/cn";
 import { Annotate } from "@/components/doodle/Annotate";
 
 type AnnotateProps = Omit<ComponentProps<typeof Annotate>, "children">;
-export type HeadingSegment = string | { text: string; annotate: AnnotateProps };
+/** `after` is glued to the annotated word with no space (e.g. trailing punctuation) and stays outside the doodle. */
+export type HeadingSegment = string | { text: string; annotate: AnnotateProps; after?: string };
 
 /**
  * Section heading whose words slide up out of a mask, one after another.
@@ -74,6 +75,7 @@ export function RevealHeading({
         return (
           <Fragment key={si}>
             <Annotate {...seg.annotate}>{word(seg.text, `${si}-w`)}</Annotate>
+            {seg.after ? word(seg.after, `${si}-a`) : null}
             {si < segments.length - 1 ? " " : null}
           </Fragment>
         );

@@ -3,10 +3,8 @@ import { Bricolage_Grotesque, Caveat, Geist, Geist_Mono } from "next/font/google
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { profile } from "@/content/site";
-import { UIProvider } from "@/components/providers/UIProvider";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { Nav } from "@/components/nav/Nav";
-import { DoodleMode } from "@/components/doodle/DoodleMode";
 
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
@@ -89,19 +87,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className="min-h-dvh overflow-x-clip text-ink">
+      <body className="min-h-dvh overflow-x-clip text-ink" suppressHydrationWarning>
         <a
           href="#about"
           className="fixed left-3 top-3 z-[80] -translate-y-24 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
-        <UIProvider>
-          <SmoothScroll />
-          <Nav />
-          {children}
-          <DoodleMode />
-        </UIProvider>
+        <SmoothScroll />
+        <Nav />
+        {children}
       </body>
     </html>
   );

@@ -3,6 +3,7 @@ import { about, profile } from "@/content/site";
 import { Annotate } from "@/components/doodle/Annotate";
 import { Doodle } from "@/components/doodle/Doodle";
 import { RevealHeading } from "@/components/ui/RevealHeading";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { AwardStamps } from "./AwardStamps";
 import { BentoTile } from "./BentoTile";
 import { CountUp } from "./CountUp";
@@ -17,9 +18,8 @@ export function About() {
       <div id="about-title">
         <RevealHeading
           segments={[
-            "I build the",
-            { text: "whole", annotate: { type: "circle", tone: "pen", delay: 900, padding: [2, 12], strokeWidth: 2.4 } },
-            "thing.",
+            "Learning by",
+            { text: "building", after: ".", annotate: { type: "circle", tone: "pen", delay: 900, padding: [2, 8], strokeWidth: 2.4 } },
           ]}
           className="max-w-[15ch] font-display text-[clamp(3rem,8vw,6.25rem)] font-bold leading-[0.95] tracking-[-0.04em] text-ink"
         />
@@ -95,14 +95,14 @@ export function About() {
           <div>
             <div className="flex items-center justify-between gap-4">
               <p className="font-hand text-[24px] leading-none text-pen">now building</p>
-              <a
+              <MagneticButton
                 href={about.now.href}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[14px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
+                external
+                className="items-center rounded-full px-3 py-1.5 text-[14px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
+                innerClassName="gap-1"
               >
                 GitHub <ArrowUpRight size={14} weight="bold" />
-              </a>
+              </MagneticButton>
             </div>
             <p className="mt-3 font-display text-[30px] font-bold leading-none tracking-tight text-ink">{about.now.name}</p>
             <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-ink-2">{about.now.blurb}</p>

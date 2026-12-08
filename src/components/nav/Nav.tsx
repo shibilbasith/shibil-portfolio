@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { DownloadSimple, List, PencilSimpleLine, X } from "@phosphor-icons/react";
+import { DownloadSimple, List, X } from "@phosphor-icons/react";
 import { nav, profile } from "@/content/site";
-import { useUI } from "@/components/providers/UIProvider";
 import { ThemeToggle } from "./ThemeToggle";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { cn } from "@/lib/cn";
 
 export function Nav() {
-  const { doodling, setDoodling } = useUI();
   const reduce = useReducedMotion();
   const [active, setActive] = useState<string | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -23,25 +22,20 @@ export function Nav() {
     if (next !== hidden) setHidden(next);
   });
 
-  // Track which section is in the middle of the viewport.
+  // Track which section crosses the middle of the viewport. The hero is watched
+  // with the same band so scrolling back up into it clears the pill, and every
+  // section (scrolling up or down) re-claims it as soon as it holds the middle.
   useEffect(() => {
-    const els = nav.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const ids = ["top", ...nav.map((n) => n.id)];
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id === "top" ? null : e.target.id);
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
     els.forEach((el) => io.observe(el));
-    const top = new IntersectionObserver(([e]) => e.isIntersecting && setActive(null), {
-      rootMargin: "0px 0px -60% 0px",
-    });
-    const hero = document.getElementById("top");
-    if (hero) top.observe(hero);
-    return () => {
-      io.disconnect();
-      top.disconnect();
-    };
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -93,38 +87,23 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-1 rounded-full bg-paper/80 p-1 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => setDoodling((v) => !v)}
-              aria-pressed={doodling}
-              aria-label={doodling ? "Stop doodle mode" : "Doodle on the page"}
-              title="Doodle on the page"
-              className={cn(
-                "hidden size-10 place-items-center rounded-full transition-colors active:scale-95 md:grid",
-                doodling ? "bg-pen text-on-pen" : "text-ink hover:bg-ink/[0.06]",
-              )}
-            >
-              <PencilSimpleLine size={19} weight="bold" />
-            </button>
             <ThemeToggle />
-            <a
+            <MagneticButton
               href={profile.resume}
-              target="_blank"
-              rel="noopener"
-              className="hidden h-10 items-center gap-2 rounded-full border border-line-strong px-4 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] sm:flex"
+              external
+              className="hidden h-10 items-center rounded-full border border-line-strong px-4 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper sm:inline-flex"
             >
               Resume
               <DownloadSimple size={16} weight="bold" />
-            </a>
-            <button
-              type="button"
+            </MagneticButton>
+            <MagneticButton
               onClick={() => setOpen(true)}
               aria-label="Open menu"
               aria-expanded={open}
-              className="grid size-10 place-items-center rounded-full text-ink hover:bg-ink/[0.06] lg:hidden"
+              className="size-10 items-center justify-center rounded-full text-ink hover:bg-ink/[0.06] lg:hidden"
             >
               <List size={20} weight="bold" />
-            </button>
+            </MagneticButton>
           </div>
         </nav>
       </motion.header>
@@ -146,14 +125,13 @@ export function Nav() {
               <span className="font-display text-[22px] font-bold">
                 shibil<span className="ml-0.5 inline-block size-2 rounded-full bg-marker" />
               </span>
-              <button
-                type="button"
+              <MagneticButton
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
-                className="grid size-11 place-items-center rounded-full bg-paper/10"
+                className="size-11 items-center justify-center rounded-full bg-paper/10"
               >
                 <X size={20} weight="bold" />
-              </button>
+              </MagneticButton>
             </div>
             <ul className="mt-14 flex flex-col gap-1">
               {nav.map((item, i) => (

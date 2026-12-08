@@ -2,6 +2,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { Project } from "@/content/site";
 import { diagrams } from "@/content/diagrams";
 import { BrandIcon } from "@/components/ui/BrandIcon";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Doodle } from "@/components/doodle/Doodle";
 import { SketchDiagram } from "./SketchDiagram";
 import { cn } from "@/lib/cn";
@@ -58,16 +59,16 @@ export function ProjectCard({ project }: { project: Project }) {
           {project.links && (
             <div className="mt-5 flex flex-wrap gap-2">
               {project.links.map((l) => (
-                <a
+                <MagneticButton
                   key={l.href}
                   href={l.href}
-                  target="_blank"
-                  rel="noopener"
-                  className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-paper transition-colors hover:bg-pen hover:text-on-pen active:scale-[0.97]"
+                  external
+                  className="h-10 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-paper transition-colors hover:bg-pen hover:text-on-pen"
+                  innerClassName="gap-1.5"
                 >
                   {l.label}
                   <ArrowUpRight size={15} weight="bold" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                </MagneticButton>
               ))}
             </div>
           )}

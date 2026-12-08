@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Moon, Sun } from "@phosphor-icons/react";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 
 type Theme = "light" | "dark";
 
@@ -28,11 +29,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   };
 
   return (
-    <button
-      type="button"
+    <MagneticButton
       onClick={toggle}
       aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      className={`relative grid size-10 place-items-center overflow-hidden rounded-full text-ink transition-colors hover:bg-ink/[0.06] active:scale-95 ${className}`}
+      className={`size-10 items-center justify-center overflow-hidden rounded-full text-ink transition-colors hover:bg-ink/[0.06] ${className}`}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
@@ -46,6 +46,6 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
           {theme === "dark" ? <Moon size={19} weight="bold" /> : <Sun size={19} weight="bold" />}
         </motion.span>
       </AnimatePresence>
-    </button>
+    </MagneticButton>
   );
 }

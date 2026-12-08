@@ -34,8 +34,8 @@ The diagrams are drawn with roughjs at build time, so they cost nothing at runti
 - `src/components/hero`: kinetic name (GSAP SplitText + variable-font hover), draggable sticker board
 - `src/components/about`: bento grid (count-up, award stamps, prompt ticker, sticky notes)
 - `src/components/work`: stacked project cards with roughjs sketches, filterable "more builds" grid
-- `src/components/doodle`: hand-drawn doodles, rough-notation wrapper, doodle mode (draw on the page)
-- `src/components/providers`: Lenis smooth scroll, UI state
+- `src/components/doodle`: hand-drawn doodles, rough-notation wrapper
+- `src/components/providers`: Lenis smooth scroll
 - `src/app/globals.css`: design tokens (light + dark), doodle/sketch animation CSS
 
 All motion respects `prefers-reduced-motion`.
