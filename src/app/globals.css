@@ -1,26 +1,272 @@
 @import "tailwindcss";
 
+/* Theme is driven by [data-theme] on <html> (set before paint by an inline script). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  Design tokens: "engineer's sketchbook".
+  Paper + ink, one accent (ballpoint-pen blue). The highlighter (--marker) is only
+  ever used as a fill behind ink text: highlights, stickers, one bento tile.
+  Radius rule: cards 28px, inner panels 16px, everything interactive is a pill.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f1f1ec;
+  --paper-2: #e7e7e1;
+  --card: #fafaf7;
+  --ink: #15161a;
+  --ink-2: #45474e;
+  --ink-3: #66686f;
+  --line: rgb(21 22 26 / 0.1);
+  --line-strong: rgb(21 22 26 / 0.18);
+  --dot: rgb(21 22 26 / 0.09);
+  --pen: #2242e3;
+  --pen-ink: #1a34b8;
+  --on-pen: #f5f6ff;
+  --marker: #d6f25a;
+  --marker-ink: #15161a;
+  /* highlighter stroke behind body text (text keeps --ink, so it reads either way) */
+  --marker-hl: var(--marker);
+  --shadow: 32 34 60;
+}
+
+[data-theme="dark"] {
+  --paper: #0f1013;
+  --paper-2: #17181c;
+  --card: #1a1b1f;
+  --ink: #ecece8;
+  --ink-2: #b6b7bd;
+  --ink-3: #8f9198;
+  --line: rgb(236 236 232 / 0.1);
+  --line-strong: rgb(236 236 232 / 0.18);
+  --dot: rgb(236 236 232 / 0.07);
+  --pen: #8d9fff;
+  --pen-ink: #b3bfff;
+  --on-pen: #0f1013;
+  --marker: #c9e64f;
+  --marker-ink: #15161a;
+  --marker-hl: #4a5716;
+  --shadow: 0 0 0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-pen: var(--pen);
+  --color-pen-ink: var(--pen-ink);
+  --color-on-pen: var(--on-pen);
+  --color-marker: var(--marker);
+  --color-marker-ink: var(--marker-ink);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pen: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---------- base ---------- */
+html {
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--paper);
+  /* dot-grid notebook paper */
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 26px 26px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+section[id] {
+  scroll-margin-top: 24px;
+}
+
+/* paper texture for panels (diagrams, tiles) */
+.paper-grid {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+.paper-dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* ---------- hand-drawn strokes that draw themselves ---------- */
+.draw path,
+.draw line,
+.draw polyline,
+.draw circle {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.draw[data-drawn="true"] path,
+.draw[data-drawn="true"] line,
+.draw[data-drawn="true"] polyline,
+.draw[data-drawn="true"] circle {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  --t: calc(var(--delay, 0s) + var(--i, 0) * var(--stagger, 0.14s));
+  transition:
+    stroke-dashoffset var(--dur, 0.9s) var(--ease-pen) var(--t),
+    opacity 0.01s linear var(--t);
+}
+
+/* sketched system diagrams (roughjs output) */
+.sketch .sk-path {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sketch .sk-dashed {
+  stroke-dasharray: 5 6;
+  stroke-dashoffset: 0;
+}
+.sketch .sk-label {
+  opacity: 0;
+  transform: translateY(4px);
+  transform-box: fill-box;
+}
+.sketch[data-drawn="true"] .sk-path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  --t: calc(var(--o, 0) * 85ms + 120ms);
+  transition:
+    stroke-dashoffset 0.75s var(--ease-pen) var(--t),
+    opacity 0.01s linear var(--t);
+}
+.sketch[data-drawn="true"] .sk-dashed {
+  transition: opacity 0.6s ease var(--t);
+}
+.sketch[data-drawn="true"] .sk-label {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease calc(var(--o, 0) * 85ms + 420ms),
+    transform 0.5s var(--ease-out-expo) calc(var(--o, 0) * 85ms + 420ms);
+}
+/* paper halo so labels stay readable over hachure fills */
+.sk-label {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.tone-ink { color: var(--ink); }
+.tone-muted { color: var(--ink-3); }
+.tone-pen { color: var(--pen); }
+.tone-marker { color: var(--marker); }
+
+/* ---------- kinetic hero name ---------- */
+html.js .kinetic-name {
+  visibility: hidden;
+  /* failsafe: never leave the name hidden if scripts stall */
+  animation: kinetic-failsafe 0s linear 2.5s forwards;
+}
+@keyframes kinetic-failsafe {
+  to { visibility: visible; }
+}
+.kn-char {
+  font-variation-settings: "opsz" 96, "wght" var(--w, 650), "wdth" var(--wd, 84);
+  will-change: transform;
+}
+
+/* ---------- stickers ---------- */
+.sticker-shadow {
+  box-shadow:
+    0 1px 0 rgb(var(--shadow) / 0.05),
+    0 10px 24px -8px rgb(var(--shadow) / 0.28);
+}
+[data-theme="dark"] .sticker-shadow {
+  box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.7);
+}
+
+.tape {
+  background: color-mix(in oklab, var(--marker) 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent 0 3px, #000 3px calc(100% - 3px), transparent calc(100% - 3px));
+}
+
+/* circular rotating text on the award seal */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+/* paper plane flying a loop in the contact section */
+.plane-path {
+  offset-path: path("M10 120 C 60 20, 180 10, 230 70 S 330 150, 380 60 S 470 -10, 520 40");
+  offset-rotate: auto;
+  animation: fly 7s var(--ease-pen) infinite;
+}
+@keyframes fly {
+  0% { offset-distance: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* blinking caret for the prompt ticker */
+@keyframes caret {
+  50% { opacity: 0; }
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+/* rough-notation svgs never intercept pointer events */
+.rough-annotation {
+  pointer-events: none;
+}
+
+/* ---------- reduced motion: everything lands in its final state ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .plane-path {
+    animation: none;
+    offset-distance: 45%;
+  }
 }

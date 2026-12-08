@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# shibil.dev portfolio
 
-## Getting Started
+A single-page portfolio built with Next.js 16 (static export), Tailwind v4, GSAP, Motion and roughjs.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # static site in ./out
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`out/` is plain HTML, CSS and JS. Host it anywhere: S3 + CloudFront, Vercel, Netlify or GitHub Pages.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Edit the content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Almost everything you'd want to change lives in two files:
 
-## Learn More
+| File | What's in it |
+| --- | --- |
+| `src/content/site.ts` | Profile, hero copy, bento tiles, featured projects, "more builds", experience, stack, nav |
+| `src/content/diagrams.ts` | The hand-drawn system sketches on each project card (nodes, edges, labels in a 640 x 440 box) |
 
-To learn more about Next.js, take a look at the following resources:
+The diagrams are drawn with roughjs at build time, so they cost nothing at runtime.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Before you deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Photo**: drop a square-ish `public/me.jpg` and the hero polaroid will use it instead of the "SB" monogram.
+2. **Domain**: set `NEXT_PUBLIC_SITE_URL=https://your-domain` when building, so Open Graph images, the sitemap and canonical URLs point at the right place.
+3. **Resume**: replace `public/resume/shibil-basith-resume.pdf` when it changes. The phone number is intentionally not shown anywhere on the site.
 
-## Deploy on Vercel
+## What's where
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/components/hero`: kinetic name (GSAP SplitText + variable-font hover), draggable sticker board
+- `src/components/about`: bento grid (count-up, award stamps, prompt ticker, sticky notes)
+- `src/components/work`: stacked project cards with roughjs sketches, filterable "more builds" grid
+- `src/components/doodle`: hand-drawn doodles, rough-notation wrapper, doodle mode (draw on the page)
+- `src/components/providers`: Lenis smooth scroll, UI state
+- `src/app/globals.css`: design tokens (light + dark), doodle/sketch animation CSS
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+All motion respects `prefers-reduced-motion`.

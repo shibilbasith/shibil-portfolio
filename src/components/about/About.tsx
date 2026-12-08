@@ -1,0 +1,133 @@
+import { ArrowUpRight, GraduationCap, MapPin } from "@phosphor-icons/react/dist/ssr";
+import { about, profile } from "@/content/site";
+import { Annotate } from "@/components/doodle/Annotate";
+import { Doodle } from "@/components/doodle/Doodle";
+import { RevealHeading } from "@/components/ui/RevealHeading";
+import { AwardStamps } from "./AwardStamps";
+import { BentoTile } from "./BentoTile";
+import { CountUp } from "./CountUp";
+import { PromptTicker } from "./PromptTicker";
+
+const noteTints = ["bg-marker text-marker-ink", "bg-[color-mix(in_oklab,var(--pen)_16%,var(--card))] text-ink", "bg-paper-2 text-ink"];
+const noteTilt = ["-rotate-[4deg]", "rotate-[3deg]", "-rotate-[2deg]"];
+
+export function About() {
+  return (
+    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
+      <div id="about-title">
+        <RevealHeading
+          segments={[
+            "I build the",
+            { text: "whole", annotate: { type: "circle", tone: "pen", delay: 900, padding: [2, 12], strokeWidth: 2.4 } },
+            "thing.",
+          ]}
+          className="max-w-[15ch] font-display text-[clamp(3rem,8vw,6.25rem)] font-bold leading-[0.95] tracking-[-0.04em] text-ink"
+        />
+      </div>
+
+      <div className="mt-12 grid auto-rows-[minmax(200px,auto)] grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
+        {/* Bio */}
+        <BentoTile className="flex flex-col justify-between gap-10 bg-card md:col-span-2 lg:row-span-2 lg:p-9">
+          <div className="space-y-6 text-[20px] font-medium leading-[1.45] tracking-[-0.01em] text-ink md:text-[23px]">
+            <p>
+              {about.bio[0].before}
+              <Annotate type="underline" tone="pen" delay={500}>
+                {about.bio[0].mark}
+              </Annotate>
+              {about.bio[0].after}
+            </p>
+            <p className="text-ink-2">
+              {about.bio[1].before}
+              <Annotate type="highlight" tone="marker" delay={1100} iterations={1}>
+                <span className="text-ink">{about.bio[1].mark}</span>
+              </Annotate>
+              {about.bio[1].after}
+            </p>
+          </div>
+          <div className="flex items-end justify-between gap-4">
+            <p className="flex items-center gap-2 text-[15px] text-ink-3">
+              <MapPin size={18} weight="bold" className="text-pen" />
+              {profile.location}
+            </p>
+            <Doodle name="smiley" className="size-14 text-pen" delay={0.4} />
+          </div>
+        </BentoTile>
+
+        {/* Years */}
+        <BentoTile delay={0.06} spotlight="var(--on-pen)" className="flex flex-col justify-between border-transparent bg-pen text-on-pen">
+          <div className="flex items-start justify-between">
+            <span className="font-display text-[96px] font-extrabold leading-[0.8] tracking-[-0.05em] md:text-[112px]">
+              <CountUp to={about.years} suffix="+" />
+            </span>
+            <Doodle name="sparkle" className="size-9" delay={0.9} />
+          </div>
+          <p className="max-w-[18ch] text-[16px] font-medium leading-snug opacity-90">years shipping production software</p>
+        </BentoTile>
+
+        {/* Education */}
+        <BentoTile delay={0.12} className="paper-dots flex flex-col justify-between bg-card">
+          <span className="grid size-12 place-items-center rounded-full border border-line-strong text-ink">
+            <GraduationCap size={24} weight="bold" />
+          </span>
+          <div>
+            <p className="font-display text-[22px] font-bold leading-tight tracking-tight text-ink">{about.education.degree}</p>
+            <p className="mt-1 text-[14.5px] leading-snug text-ink-2">{about.education.school}</p>
+            <p className="mt-2 font-mono text-[12.5px] text-ink-3">{about.education.period}</p>
+          </div>
+        </BentoTile>
+
+        {/* Award */}
+        <BentoTile delay={0.08} spotlight="var(--ink)" className="flex flex-col justify-between gap-6 border-transparent bg-marker text-marker-ink md:col-span-2">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="font-display text-[26px] font-bold leading-tight tracking-tight md:text-[30px]">
+                {about.award.title}
+              </p>
+              <p className="mt-1 text-[15px] font-medium opacity-75">Four times in a row at {about.award.org}</p>
+            </div>
+            <Doodle name="crown" className="size-12 shrink-0" delay={1.3} />
+          </div>
+          <AwardStamps periods={about.award.periods} />
+        </BentoTile>
+
+        {/* Now building */}
+        <BentoTile delay={0.06} className="paper-grid flex flex-col justify-between gap-6 bg-paper-2 md:col-span-2">
+          <div>
+            <div className="flex items-center justify-between gap-4">
+              <p className="font-hand text-[24px] leading-none text-pen">now building</p>
+              <a
+                href={about.now.href}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[14px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper"
+              >
+                GitHub <ArrowUpRight size={14} weight="bold" />
+              </a>
+            </div>
+            <p className="mt-3 font-display text-[30px] font-bold leading-none tracking-tight text-ink">{about.now.name}</p>
+            <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-ink-2">{about.now.blurb}</p>
+          </div>
+          <PromptTicker prompts={about.now.prompts} />
+        </BentoTile>
+
+        {/* Ask me about */}
+        <BentoTile delay={0.12} className="flex flex-col justify-between gap-6 bg-card md:col-span-2">
+          <div className="flex items-center gap-2">
+            <p className="font-display text-[22px] font-bold tracking-tight text-ink">Ask me about</p>
+            <Doodle name="arrowRight" className="h-6 w-14 translate-y-1 text-pen" delay={0.5} />
+          </div>
+          <ul className="flex flex-wrap items-center gap-4 pb-1 pl-1">
+            {about.askMeAbout.map((topic, i) => (
+              <li
+                key={topic}
+                className={`sticker-shadow w-[min(44vw,168px)] p-4 pb-6 transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1.5 hover:rotate-0 ${noteTints[i % 3]} ${noteTilt[i % 3]}`}
+              >
+                <span className="font-hand text-[23px] leading-[1.05]">{topic}</span>
+              </li>
+            ))}
+          </ul>
+        </BentoTile>
+      </div>
+    </section>
+  );
+}

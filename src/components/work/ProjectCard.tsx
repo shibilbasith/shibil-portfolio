@@ -1,0 +1,91 @@
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import type { Project } from "@/content/site";
+import { diagrams } from "@/content/diagrams";
+import { BrandIcon } from "@/components/ui/BrandIcon";
+import { Doodle } from "@/components/doodle/Doodle";
+import { SketchDiagram } from "./SketchDiagram";
+import { cn } from "@/lib/cn";
+
+const tints: Record<Project["tint"], string> = {
+  card: "bg-card",
+  pen: "bg-[color-mix(in_oklab,var(--pen)_7%,var(--card))]",
+  marker: "bg-[color-mix(in_oklab,var(--marker)_20%,var(--card))]",
+  paper: "bg-paper-2",
+};
+
+export function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article
+      aria-labelledby={`${project.slug}-title`}
+      className={cn(
+        "grid gap-8 rounded-[28px] border border-line p-5 shadow-[0_30px_60px_-40px_rgb(var(--shadow)/0.5)] sm:p-7 lg:grid-cols-12 lg:gap-10 lg:p-10",
+        tints[project.tint],
+      )}
+    >
+      <div className="flex min-w-0 flex-col lg:col-span-5">
+        <span className="w-fit rounded-full border border-line-strong px-3 py-1 text-[13px] font-medium text-ink-2">
+          {project.kind}
+        </span>
+        <h3
+          id={`${project.slug}-title`}
+          className="mt-5 font-display text-[clamp(2rem,3.6vw,3.25rem)] font-bold leading-[0.98] tracking-[-0.035em] text-ink"
+        >
+          {project.title}
+        </h3>
+        <p className="mt-4 text-[17px] leading-relaxed text-ink-2">{project.summary}</p>
+
+        <ul className="mt-6 space-y-3.5">
+          {project.points.map((pt, i) => (
+            <li key={i} className="flex gap-3 text-[15px] leading-[1.55] text-ink-2">
+              <Doodle name="check" className="mt-1 size-[18px] shrink-0 text-pen" delay={0.15 * i} strokeWidth={2.4} />
+              <span>{pt}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto pt-7">
+          <ul className="flex flex-wrap gap-2" aria-label="Built with">
+            {project.stack.map((s) => (
+              <li
+                key={s.name}
+                className="inline-flex items-center gap-1.5 rounded-full bg-paper/70 px-3 py-1.5 text-[13px] font-medium text-ink ring-1 ring-line"
+              >
+                <BrandIcon slug={s.icon} className="size-3.5" />
+                {s.name}
+              </li>
+            ))}
+          </ul>
+          {project.links && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {project.links.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-[14px] font-medium text-paper transition-colors hover:bg-pen hover:text-on-pen active:scale-[0.97]"
+                >
+                  {l.label}
+                  <ArrowUpRight size={15} weight="bold" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <figure className="min-w-0 lg:col-span-7">
+        <div className="paper-grid relative h-full overflow-x-auto rounded-2xl border border-line bg-paper p-3 sm:p-5 lg:flex lg:items-center">
+          <div className="min-w-[540px] lg:min-w-0 lg:w-full">
+            <SketchDiagram spec={diagrams[project.diagram]} />
+          </div>
+        </div>
+        <p aria-hidden className="mt-2 flex items-center gap-1.5 pl-1 font-hand text-[19px] leading-none text-ink-3 lg:hidden">
+          swipe the sketch
+          <Doodle name="arrowRight" className="h-4 w-9 translate-y-0.5" delay={0.4} />
+        </p>
+        <figcaption className="sr-only">{diagrams[project.diagram].title}</figcaption>
+      </figure>
+    </article>
+  );
+}
