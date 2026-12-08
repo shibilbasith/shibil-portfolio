@@ -27,6 +27,50 @@
   /* highlighter stroke behind body text (text keeps --ink, so it reads either way) */
   --marker-hl: var(--marker);
   --shadow: 32 34 60;
+
+  --radius-card: 28px;
+
+  /*
+    Ink washes: the marbled fills that flood a build tile on hover (.wash-tile).
+    Deep fountain-pen inks so --on-wash text stays readable over the lighter swirls.
+    Same in both themes: the wash is its own surface, not a tint of paper.
+  */
+  --wash-blue: #1d36c4;
+  --wash-violet: #5527b5;
+  --wash-teal: #06523f;
+  --wash-amber: #7d3808;
+  --on-wash: #f7f7f4;
+  /* greyscale marbling, blended over a wash with soft-light (720×480 tile, stitched) */
+  --wash-marble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='480'%3E%3Cfilter id='m' filterUnits='userSpaceOnUse' x='-90' y='-90' width='900' height='660' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0042 0.0083' numOctaves='2' seed='4' stitchTiles='stitch' x='0' y='0' width='720' height='480'/%3E%3CfeTile result='w'/%3E%3CfeTurbulence type='turbulence' baseFrequency='0.0069 0.0125' numOctaves='3' seed='11' stitchTiles='stitch' x='0' y='0' width='720' height='480'/%3E%3CfeTile/%3E%3CfeDisplacementMap in2='w' scale='70' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3CfeColorMatrix values='1.5 0 0 0 -0.07 1.5 0 0 0 -0.07 1.5 0 0 0 -0.07 0 0 0 0 1'/%3E%3C/filter%3E%3Crect x='-90' y='-90' width='900' height='660' filter='url(%23m)'/%3E%3C/svg%3E");
+  --wash-marble-size: 720px 480px;
+
+  /* wash motion: floods in fast and settles, drains a little quicker */
+  --dur-wash-in: 520ms;
+  --dur-wash-out: 380ms;
+  --dur-wash-text: 220ms;
+  /* text waits for the ink to reach it before turning light */
+  --dur-wash-text-delay: 80ms;
+  --wash-dim: 0.45;
+
+  /*
+    Liquid glass (.liquid-glass, components/ui/LiquidGlassLink.tsx): a clear, thick
+    lens over the paper. Tint is barely there; the rim and the inner shade sell the
+    thickness. The glow inside is mixed from --pen, --wash-violet and --marker.
+  */
+  --glass-tint: rgb(255 255 255 / 0.16);
+  --glass-tint-strong: rgb(255 255 255 / 0.5);
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-shade: rgb(var(--shadow) / 0.16);
+  --glass-blur: 1.5px;
+  --glass-saturate: 1.8;
+  --glass-glow-idle: 0.28;
+  --glass-glow-busy: 0.9;
+  --glass-glow-done: 0.6;
+  /* glow surges in when the action starts, sweeps while busy, eases off when done */
+  --dur-glass-glow: 420ms;
+  --dur-glass-sweep: 1.4s;
+  /* the icon picks up the accent ~10 frames after the split, like the reference mic */
+  --dur-glass-tint-delay: 330ms;
 }
 
 [data-theme="dark"] {
@@ -46,6 +90,14 @@
   --marker-ink: #15161a;
   --marker-hl: #4a5716;
   --shadow: 0 0 0;
+
+  --glass-tint: rgb(255 255 255 / 0.05);
+  --glass-tint-strong: rgb(255 255 255 / 0.1);
+  --glass-rim: rgb(255 255 255 / 0.3);
+  --glass-shade: rgb(0 0 0 / 0.55);
+  --glass-glow-idle: 0.35;
+  --glass-glow-busy: 1;
+  --glass-glow-done: 0.7;
 }
 
 @theme inline {
@@ -70,6 +122,7 @@
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-pen: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 /* ---------- base ---------- */
@@ -191,6 +244,36 @@ section[id] {
 .tone-pen { color: var(--pen); }
 .tone-marker { color: var(--marker); }
 
+/* ---------- experience sketch panel ---------- */
+.scene-ink path {
+  stroke-dasharray: 1 1;
+  animation: ink-in 0.62s var(--ease-pen) calc(var(--i, 0) * 75ms + 60ms) both;
+}
+.scene-ink text {
+  animation: ink-fade 0.4s ease calc(var(--i, 0) * 75ms + 160ms) both;
+}
+@keyframes ink-in {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ink-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+[data-exp-point] p {
+  transition: color 0.35s ease;
+}
+[data-exp-point][data-active="true"] p {
+  color: var(--ink);
+}
+[data-exp-point] .exp-dot {
+  transition: transform 0.4s var(--ease-out-expo), background-color 0.3s ease;
+}
+[data-exp-point][data-active="true"] .exp-dot {
+  transform: scale(1.18);
+  background-color: var(--marker);
+}
+
 /* ---------- kinetic hero name ---------- */
 html.js .kinetic-name {
   visibility: hidden;
@@ -249,6 +332,254 @@ html.js .kinetic-name {
   animation: caret 1s steps(1) infinite;
 }
 
+/* ---------- ink-wash tiles (components/ui/WashTile.tsx) ----------
+  A marbled ink circle floods the tile from where the pointer came in and drains
+  toward where it left. JS only writes the origin (--wash-x/y) and the radius that
+  reaches the farthest corner (--wash-r); the state itself is :hover/:focus-visible,
+  so with JS off the wash still works, growing from the centre.
+  Only transform + opacity animate on the wash layer.
+*/
+.wash-tile {
+  --wash: var(--wash-blue);
+  --wash-x: 50%;
+  --wash-y: 50%;
+  --wash-r: 80%;
+  /* text roles inside the tile; swapped to --on-wash while the wash is in */
+  --tile-fg: var(--ink);
+  --tile-fg-2: var(--ink-2);
+  --tile-fg-3: var(--ink-3);
+  --tile-accent: color-mix(in oklab, var(--wash) 72%, var(--ink));
+  --tile-chip: color-mix(in oklab, var(--wash) 12%, transparent);
+  --tile-chip-fg: var(--tile-accent);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  transition: border-color var(--dur-wash-text) ease;
+}
+.wash-tile:focus-visible {
+  border-radius: var(--radius-card);
+}
+/* deep inks need more light mixed in to read as labels on dark paper */
+[data-theme="dark"] .wash-tile {
+  --tile-accent: color-mix(in oklab, var(--wash) 45%, var(--ink));
+  --tile-chip: color-mix(in oklab, var(--wash) 30%, transparent);
+}
+.wash-tile[data-tone="violet"] { --wash: var(--wash-violet); }
+.wash-tile[data-tone="teal"] { --wash: var(--wash-teal); }
+.wash-tile[data-tone="amber"] { --wash: var(--wash-amber); }
+
+.wash-tile__fill {
+  position: absolute;
+  z-index: -1;
+  left: var(--wash-x);
+  top: var(--wash-y);
+  width: calc(var(--wash-r) * 2);
+  aspect-ratio: 1;
+  margin: calc(var(--wash-r) * -1) 0 0 calc(var(--wash-r) * -1);
+  border-radius: 50%;
+  pointer-events: none;
+  /* marbling anchored to the tile (not the circle), so it never jumps when the origin moves */
+  background:
+    var(--wash-marble)
+      calc(var(--wash-r) - var(--wash-x) - var(--wash-ox, 0px))
+      calc(var(--wash-r) - var(--wash-y) - var(--wash-oy, 0px)) / var(--wash-marble-size) repeat,
+    var(--wash);
+  background-blend-mode: soft-light;
+  transform: scale(0);
+  opacity: 0;
+  will-change: transform;
+  /* leave: drain toward the exit point */
+  transition:
+    transform var(--dur-wash-out) var(--ease-out-quart),
+    opacity var(--dur-wash-out) var(--ease-out-quart);
+}
+
+.wash-tile__fg,
+.wash-tile__fg * {
+  transition:
+    color var(--dur-wash-text) ease var(--wash-text-delay, 0ms),
+    background-color var(--dur-wash-text) ease var(--wash-text-delay, 0ms),
+    opacity var(--dur-wash-text) ease,
+    transform var(--dur-wash-text) var(--ease-out-quart);
+}
+.wash-tile__chip {
+  background: var(--tile-chip);
+  color: var(--tile-chip-fg);
+}
+
+/* the "in" state: shared by hover (pointer devices), keyboard focus and the `active` prop */
+.wash-tile[data-active="true"],
+.wash-tile:focus-visible {
+  border-color: transparent;
+  --tile-fg: var(--on-wash);
+  --tile-fg-2: color-mix(in oklab, var(--on-wash) 86%, transparent);
+  --tile-fg-3: color-mix(in oklab, var(--on-wash) 72%, transparent);
+  --tile-accent: var(--on-wash);
+  --tile-chip: var(--on-wash);
+  --tile-chip-fg: var(--wash);
+  --wash-text-delay: var(--dur-wash-text-delay);
+}
+.wash-tile[data-active="true"] .wash-tile__fill,
+.wash-tile:focus-visible .wash-tile__fill {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform var(--dur-wash-in) var(--ease-out-expo),
+    opacity calc(var(--dur-wash-in) / 2) linear;
+}
+/* siblings step back while one tile is in */
+.wash-grid:has(.wash-tile:focus-visible) .wash-tile:not(:focus-visible) .wash-tile__fg {
+  opacity: var(--wash-dim);
+}
+
+@media (hover: hover) {
+  .wash-tile:hover {
+    border-color: transparent;
+    --tile-fg: var(--on-wash);
+    --tile-fg-2: color-mix(in oklab, var(--on-wash) 86%, transparent);
+    --tile-fg-3: color-mix(in oklab, var(--on-wash) 72%, transparent);
+    --tile-accent: var(--on-wash);
+    --tile-chip: var(--on-wash);
+    --tile-chip-fg: var(--wash);
+    --wash-text-delay: var(--dur-wash-text-delay);
+  }
+  .wash-tile:hover .wash-tile__fill {
+    transform: scale(1);
+    opacity: 1;
+    transition:
+      transform var(--dur-wash-in) var(--ease-out-expo),
+      opacity calc(var(--dur-wash-in) / 2) linear;
+  }
+  /* hovering anywhere over the grid (gaps included) keeps the others dimmed */
+  .wash-grid:hover .wash-tile:not(:hover) .wash-tile__fg {
+    opacity: var(--wash-dim);
+  }
+}
+
+/* ---------- liquid glass (components/ui/LiquidGlassLink.tsx) ----------
+  The surface, rim, glow and icon tint live here and key off [data-state]
+  (idle | busy | done), so the link renders as finished glass with JS off.
+  Motion only drives the springy size change, the lean and the label swap.
+  Only transform, opacity and filter animate.
+*/
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, var(--glass-tint-strong), var(--glass-tint) 45%, transparent 100%),
+    var(--glass-tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    /* specular rim along the top, softer catch-light along the bottom */
+    inset 0 1.5px 0 -0.5px var(--glass-rim),
+    inset 0 -1px 0 0 color-mix(in oklab, var(--glass-rim) 45%, transparent),
+    /* thickness: light enters top-left, pools as shade along the bottom */
+    inset 2px 3px 6px -3px var(--glass-rim),
+    inset 0 -10px 16px -12px var(--glass-shade),
+    /* the cut edge and the drop onto the paper */
+    0 0 0 1px var(--line-strong),
+    0 12px 26px -14px rgb(var(--shadow) / 0.45);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-theme="dark"] .liquid-glass {
+  box-shadow:
+    inset 0 1.5px 0 -0.5px var(--glass-rim),
+    inset 0 -1px 0 0 color-mix(in oklab, var(--glass-rim) 45%, transparent),
+    inset 2px 3px 6px -3px var(--glass-rim),
+    inset 0 -10px 16px -12px var(--glass-shade),
+    0 0 0 1px var(--line-strong),
+    0 14px 30px -12px rgb(0 0 0 / 0.75);
+}
+/* the bright lens highlight in the top-left curve */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  top: 4px;
+  width: 38%;
+  height: 34%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--glass-rim) 70%, transparent), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* the colour pooled in the bottom of the glass (the reference's voice glow) */
+.liquid-glass__glow {
+  position: absolute;
+  z-index: -1;
+  inset: 42% -18% -55% -18%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 70% at 18% 50%, var(--marker), transparent 70%),
+    radial-gradient(42% 80% at 50% 60%, var(--wash-violet), transparent 72%),
+    radial-gradient(40% 70% at 84% 50%, var(--pen), transparent 70%);
+  filter: blur(10px) saturate(1.2);
+  opacity: var(--glass-glow-idle);
+  transform: translateX(0) scaleY(0.8);
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--dur-glass-glow) var(--ease-out-quart),
+    transform var(--dur-glass-glow) var(--ease-out-expo);
+}
+.liquid-glass[data-state="busy"] .liquid-glass__glow {
+  opacity: var(--glass-glow-busy);
+  transform: translateX(0) scaleY(1.15);
+  animation: glass-sweep var(--dur-glass-sweep) var(--ease-pen) infinite alternate;
+}
+.liquid-glass[data-state="done"] .liquid-glass__glow {
+  opacity: var(--glass-glow-done);
+  transform: translateX(0) scaleY(1);
+}
+@keyframes glass-sweep {
+  from { transform: translateX(-9%) scaleY(1.15); }
+  to { transform: translateX(9%) scaleY(0.95); }
+}
+
+/* icon: an ink copy and an accent copy, crossfaded so only opacity animates */
+.liquid-glass__tint {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.liquid-glass:not([data-state="idle"]) .liquid-glass__tint {
+  opacity: 1;
+  transition-delay: var(--dur-glass-tint-delay);
+}
+
+/* the drop that splits off to the right while busy */
+.liquid-glass__bubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: var(--ink);
+  background:
+    radial-gradient(70% 60% at 35% 25%, var(--glass-tint-strong), transparent 70%),
+    var(--glass-tint);
+  box-shadow:
+    inset 0 1.5px 0 -0.5px var(--glass-rim),
+    inset 0 -6px 10px -6px var(--glass-shade),
+    inset 0 0 0 1px color-mix(in oklab, var(--glass-rim) 40%, transparent),
+    0 0 0 1px var(--line),
+    0 6px 14px -8px rgb(var(--shadow) / 0.5);
+}
+.liquid-glass[data-state="busy"] .liquid-glass__bubble svg {
+  animation: glass-drop 0.9s var(--ease-pen) infinite;
+}
+@keyframes glass-drop {
+  0% { transform: translateY(-5px); opacity: 0; }
+  35%, 65% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(5px); opacity: 0; }
+}
+
 /* rough-notation svgs never intercept pointer events */
 .rough-annotation {
   pointer-events: none;
@@ -256,6 +587,12 @@ html.js .kinetic-name {
 
 /* ---------- reduced motion: everything lands in its final state ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .scene-ink path,
+  .scene-ink text {
+    animation: none !important;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
   *,
   *::before,
   *::after {
@@ -268,5 +605,9 @@ html.js .kinetic-name {
   .plane-path {
     animation: none;
     offset-distance: 45%;
+  }
+  .liquid-glass__glow,
+  .liquid-glass__bubble svg {
+    animation: none !important;
   }
 }

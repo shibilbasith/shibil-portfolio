@@ -1,16 +1,17 @@
 import { Briefcase, Flask, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { about, experience } from "@/content/site";
 import { Annotate } from "@/components/doodle/Annotate";
-import { Doodle } from "@/components/doodle/Doodle";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealHeading } from "@/components/ui/RevealHeading";
+import { experienceScenes } from "@/lib/scenes";
+import { ExperienceStage } from "./ExperienceStage";
 import { ScrollLine } from "./ScrollLine";
 
-function Point({ text, i }: { text: string; i: number }) {
+function Point({ text, i, idx }: { text: string; i: number; idx: number }) {
   return (
-    <li className="relative">
+    <li className="relative" data-exp-point={idx}>
       <Reveal delay={0.04 * (i % 3)} y={18} amount={0.6}>
-        <span aria-hidden="true" className="absolute -left-8 top-[1.55rem] grid size-5 place-items-center rounded-full border-2 border-pen bg-paper md:-left-12 md:top-[1.65rem] md:size-7">
+        <span aria-hidden="true" className="exp-dot absolute -left-8 top-[1.55rem] grid size-5 place-items-center rounded-full border-2 border-pen bg-paper md:-left-12 md:top-[1.65rem] md:size-7">
           <span className="size-1.5 rounded-full bg-pen md:size-2" />
         </span>
         <p className="py-4 text-[17px] leading-[1.6] text-ink-2 md:text-[19px]">{text}</p>
@@ -21,7 +22,7 @@ function Point({ text, i }: { text: string; i: number }) {
 
 export function Experience() {
   return (
-    <section id="experience" aria-labelledby="exp-title" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
+    <section id="experience" aria-labelledby="exp-title" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28 [@media(min-width:1024px)_and_(min-height:760px)]:pb-4">
       <div id="exp-title">
         <RevealHeading
           segments={["Where I work"]}
@@ -54,15 +55,18 @@ export function Experience() {
                 </p>
               </div>
             </div>
-            <Doodle name="spiral" className="ml-6 mt-6 hidden size-14 text-pen lg:block" delay={0.3} />
+            <div className="hidden [@media(min-width:1024px)_and_(min-height:760px)]:block">
+              <ExperienceStage scenes={experienceScenes()} />
+            </div>
           </Reveal>
         </div>
 
-        <div className="lg:col-span-8">
+        {/* bottom room keeps the sticky sketch panel pinned while the last bullets pass */}
+        <div className="lg:col-span-8 [@media(min-width:1024px)_and_(min-height:760px)]:pb-[calc(100dvh-500px)]">
           <ScrollLine>
             <ul>
               {experience.points.map((p, i) => (
-                <Point key={i} text={p} i={i} />
+                <Point key={i} text={p} i={i} idx={i} />
               ))}
             </ul>
             <div className="mt-10 flex items-center gap-3">
@@ -73,7 +77,7 @@ export function Experience() {
             </div>
             <ul className="mt-2">
               {experience.rnd.map((p, i) => (
-                <Point key={i} text={p} i={i} />
+                <Point key={i} text={p} i={i} idx={experience.points.length + i} />
               ))}
             </ul>
           </ScrollLine>

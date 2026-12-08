@@ -1,6 +1,7 @@
-import { ArrowUpRight, DownloadSimple, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowDown, ArrowUpRight, Check, DownloadSimple, GithubLogo, LinkedinLogo } from "@phosphor-icons/react/dist/ssr";
 import { profile } from "@/content/site";
 import { Doodle } from "@/components/doodle/Doodle";
+import { LiquidGlassLink } from "@/components/ui/LiquidGlassLink";
 import { Reveal } from "@/components/ui/Reveal";
 import { BackToTop } from "./BackToTop";
 import { BouncyText } from "./BouncyText";
@@ -9,8 +10,9 @@ import { CopyEmail } from "./CopyEmail";
 const socials = [
   { label: "GitHub", href: profile.github, icon: GithubLogo },
   { label: "LinkedIn", href: profile.linkedin, icon: LinkedinLogo },
-  { label: "Resume", href: profile.resume, icon: DownloadSimple },
 ];
+
+const resumeFile = profile.resume.split("/").pop();
 
 export function Contact() {
   return (
@@ -65,6 +67,20 @@ export function Contact() {
                 </a>
               </li>
             ))}
+            <li>
+              <LiquidGlassLink
+                href={profile.resume}
+                download={resumeFile}
+                accessibleName="Download resume (PDF)"
+                label="Resume"
+                busyLabel="Saving PDF"
+                doneLabel="Downloaded"
+                doneAnnouncement="Resume downloaded"
+                icon={<DownloadSimple size={19} weight="bold" />}
+                busyIcon={<ArrowDown size={16} weight="bold" />}
+                doneIcon={<Check size={17} weight="bold" />}
+              />
+            </li>
           </ul>
         </Reveal>
       </section>
