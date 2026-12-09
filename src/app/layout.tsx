@@ -16,8 +16,8 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "sw
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], display: "swap" });
 
-// Set NEXT_PUBLIC_SITE_URL to your real domain before deploying (used for OG / canonical URLs).
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+// Canonical domain for OG / canonical URLs; override with NEXT_PUBLIC_SITE_URL.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://shibil-basith.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -125,6 +125,7 @@ export const projects: Project[] = [
       { name: "PostgreSQL", icon: "postgresql" },
       { name: "pgvector", icon: null },
     ],
+    links: [{ label: "Live demo", href: "https://docchat-ecly.onrender.com/" }],
     tint: "pen",
     diagram: "rag",
   },
@@ -148,6 +149,7 @@ export const projects: Project[] = [
     links: [
       { label: "GitHub", href: "https://github.com/shibilbasith/indialens-mcp" },
       { label: "PyPI", href: "https://pypi.org/project/indialens-mcp/" },
+      { label: "Hosted MCP endpoint", href: "https://indialens-mcp.onrender.com/mcp" },
     ],
     tint: "marker",
     diagram: "mcp",
@@ -185,6 +187,14 @@ export type Build = {
 export const buildCategories = ["All", "AI", "Real-time", "Commerce & Web3", "Mobile & tools"] as const;
 
 export const moreBuilds: Build[] = [
+  {
+    title: "Colab AI",
+    category: "Real-time",
+    blurb:
+      "A collaborative infinite canvas where charts, sketches and sticky notes sit side by side, synced live between everyone on the board.",
+    tags: ["React", "Fastify", "WebSockets", "Prisma", "PostgreSQL", "Stripe"],
+    href: "https://colab-ai-2112-ma19.onrender.com",
+  },
   {
     title: "Coder AI",
     category: "AI",
