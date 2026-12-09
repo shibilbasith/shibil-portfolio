@@ -88,13 +88,6 @@ export const about = {
 export type ToolTone = "card" | "pen" | "ink" | "marker";
 export type ToolboxItem = StackItem & { tone?: ToolTone };
 
-// Interlude before Contact: a glass drop rolls over one giant word.
-export const interlude = {
-  word: "build.",
-  note: "wait for it",
-  captions: ["Interfaces that feel physical", "Architecture to pixels"],
-};
-
 export type ProjectLink = { label: string; href: string };
 export type StackItem = { name: string; icon?: string | null };
 

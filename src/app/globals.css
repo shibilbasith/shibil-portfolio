@@ -70,20 +70,6 @@
   --stagger-pack: 8ms;
   /* how far (in % of the box stage) packed tiles rise when the box is hovered or focused */
   --toolbox-peek: 2.5;
-
-  /*
-    Liquid glass (components/ui/GlassWord.tsx): a water drop that magnifies the ink
-    under it. The fill is a touch brighter than paper (glass gathers light); the rim
-    and shade reuse --shadow so they follow the theme.
-  */
-  --glass-fill: color-mix(in oklab, var(--paper) 55%, #fff);
-  --glass-edge: rgb(255 255 255 / 0.95);
-  --glass-glint: rgb(255 255 255 / 0.92);
-  --glass-rim: rgb(var(--shadow) / 0.34);
-  --glass-shade: rgb(var(--shadow) / 0.2);
-  --glass-caustic: rgb(255 255 255 / 0.85);
-  /* how much the drop magnifies what sits under it */
-  --glass-zoom: 1.24;
 }
 
 [data-theme="dark"] {
@@ -106,13 +92,6 @@
   --kraft: #946243;
   --kraft-2: #5f3e27;
   --kraft-ink: #2b190c;
-
-  --glass-fill: color-mix(in oklab, var(--paper) 90%, #fff);
-  --glass-edge: rgb(255 255 255 / 0.42);
-  --glass-glint: rgb(255 255 255 / 0.7);
-  --glass-rim: rgb(0 0 0 / 0.6);
-  --glass-shade: rgb(0 0 0 / 0.5);
-  --glass-caustic: rgb(255 255 255 / 0.1);
 }
 
 @theme inline {
@@ -488,101 +467,6 @@ html.js .kinetic-name {
   .wash-grid:hover .wash-tile:not(:hover) .wash-tile__fg {
     opacity: var(--wash-dim);
   }
-}
-
-/* ---------- liquid glass word (components/ui/GlassWord.tsx) ----------
-  Everything is measured in the stage's own width (cqw), so the word, the drops and
-  their path scale together from 360px up. Each drop is a lens: a clipped copy of the
-  word, counter-transformed so it lines up with the real word, then magnified.
-  JS only tweens a drop's unitless vars (--cx/--cy centre, --s size, --sx/--sy stretch,
-  --r tilt); every var feeds a transform, so nothing animates but transform + opacity.
-  With JS off (or reduced motion) the main drop simply rests on the word.
-*/
-.glass-stage {
-  position: relative;
-  container-type: inline-size;
-}
-.glass-word {
-  display: block;
-  width: 100cqw;
-  font-family: var(--font-display);
-  font-size: var(--glass-word-size, 34cqw);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  text-align: center;
-  white-space: nowrap;
-  font-variation-settings: "opsz" 96, "wdth" 100;
-}
-.glass-drop {
-  --cx: 50;
-  --cy: 18;
-  --d: 30;
-  --s: 1;
-  --sx: 1;
-  --sy: 1;
-  --r: 0;
-  /* 1% of the drop's diameter: rim and shade sizes scale with the drop */
-  --u: calc(var(--d) * 0.01cqw);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--d) * 1cqw);
-  height: calc(var(--d) * 1cqw);
-  pointer-events: none;
-  transform: translate(calc((var(--cx) - var(--d) / 2) * 1cqw), calc((var(--cy) - var(--d) / 2) * 1cqw));
-  will-change: transform;
-}
-.glass-drop__shape,
-.glass-drop__shade {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  transform: rotate(calc(var(--r) * 1deg)) scale(calc(var(--s) * var(--sx)), calc(var(--s) * var(--sy)));
-}
-/* light bends through the drop: a soft shadow with a bright caustic pooled inside it */
-.glass-drop__shade {
-  translate: calc(var(--u) * 9) calc(var(--u) * 20);
-  background:
-    radial-gradient(closest-side at 46% 40%, var(--glass-caustic), transparent 55%),
-    radial-gradient(closest-side, var(--glass-shade) 30%, transparent);
-}
-.glass-drop__shape {
-  overflow: hidden;
-  background: var(--glass-fill);
-  box-shadow:
-    inset 0 0 0 max(1px, calc(var(--u) * 0.5)) var(--glass-rim),
-    inset calc(var(--u) * 2.5) calc(var(--u) * 3.5) calc(var(--u) * 4) calc(var(--u) * -1) var(--glass-edge),
-    inset calc(var(--u) * -3) calc(var(--u) * -5) calc(var(--u) * 9) var(--glass-rim),
-    0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(var(--shadow) / 0.16);
-}
-/* undo the shape's tilt + stretch, then magnify: the letters swell, they don't smear */
-.glass-drop__view {
-  position: absolute;
-  inset: 0;
-  transform: scale(
-      calc(var(--glass-zoom) / (var(--s) * var(--sx))),
-      calc(var(--glass-zoom) / (var(--s) * var(--sy)))
-    )
-    rotate(calc(var(--r) * -1deg));
-}
-.glass-drop__copy {
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: var(--glass-fill);
-  color: var(--ink);
-  transform: translate(calc((var(--d) / 2 - var(--cx)) * 1cqw), calc((var(--d) / 2 - var(--cy)) * 1cqw));
-}
-/* specular highlights + the darker band where the edge folds the light back */
-.glass-drop__sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(ellipse 34% 20% at 34% 20%, var(--glass-glint), transparent 72%),
-    radial-gradient(circle at 74% 80%, var(--glass-glint) 0 2.5%, transparent 5%),
-    radial-gradient(circle, transparent 64%, color-mix(in oklab, var(--glass-rim) 45%, transparent) 100%);
 }
 
 /* ---------- toolbox (components/about/Toolbox.tsx) ----------

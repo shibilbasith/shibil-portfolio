@@ -4,7 +4,6 @@ import { Work } from "@/components/work/Work";
 import { Experience } from "@/components/experience/Experience";
 import { Stack } from "@/components/stack/Stack";
 import { Contact } from "@/components/contact/Contact";
-import { Interlude } from "@/components/interlude/Interlude";
 
 export default function Home() {
   return (
@@ -14,7 +13,6 @@ export default function Home() {
       <Work />
       <Experience />
       <Stack />
-      <Interlude />
       <Contact />
     </main>
   );
