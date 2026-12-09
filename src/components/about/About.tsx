@@ -1,5 +1,6 @@
 import { ArrowUpRight, GraduationCap, MapPin } from "@phosphor-icons/react/dist/ssr";
 import { about, profile } from "@/content/site";
+import { brand, usableHex } from "@/lib/brands";
 import { Annotate } from "@/components/doodle/Annotate";
 import { Doodle } from "@/components/doodle/Doodle";
 import { RevealHeading } from "@/components/ui/RevealHeading";
@@ -8,11 +9,15 @@ import { AwardStamps } from "./AwardStamps";
 import { BentoTile } from "./BentoTile";
 import { CountUp } from "./CountUp";
 import { PromptTicker } from "./PromptTicker";
-
-const noteTints = ["bg-marker text-marker-ink", "bg-[color-mix(in_oklab,var(--pen)_16%,var(--card))] text-ink", "bg-paper-2 text-ink"];
-const noteTilt = ["-rotate-[4deg]", "rotate-[3deg]", "-rotate-[2deg]"];
+import { Toolbox, type ToolboxTool } from "./Toolbox";
 
 export function About() {
+  // logos resolve here (server) so the client box doesn't bundle all of simple-icons
+  const tools: ToolboxTool[] = about.toolbox.tools.map((t) => {
+    const b = brand(t.icon);
+    return { name: t.name, path: b?.path ?? null, hex: b ? usableHex(b.hex) : null, tone: t.tone };
+  });
+
   return (
     <section id="about" aria-labelledby="about-title" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
       <div id="about-title">
@@ -110,22 +115,24 @@ export function About() {
           <PromptTicker prompts={about.now.prompts} />
         </BentoTile>
 
-        {/* Ask me about */}
-        <BentoTile delay={0.12} className="flex flex-col justify-between gap-6 bg-card md:col-span-2">
-          <div className="flex items-center gap-2">
-            <p className="font-display text-[22px] font-bold tracking-tight text-ink">Ask me about</p>
-            <Doodle name="arrowRight" className="h-6 w-14 translate-y-1 text-pen" delay={0.5} />
+        {/* Toolbox: press the box to unpack it */}
+        <BentoTile delay={0.1} className="flex flex-col gap-4 bg-card sm:flex-row sm:items-end sm:justify-between md:col-span-2">
+          <div className="flex flex-col gap-4 self-stretch sm:justify-between">
+            <div>
+              <p className="font-hand text-[24px] leading-none text-pen">{about.toolbox.label}</p>
+              <p className="mt-3 font-display text-[30px] font-bold leading-none tracking-tight text-ink">
+                {about.toolbox.title}
+              </p>
+            </div>
+            <span className="w-fit rounded-full border border-line-strong px-3 py-1 font-mono text-[12.5px] text-ink-3">
+              {tools.length} tools
+            </span>
           </div>
-          <ul className="flex flex-wrap items-center gap-4 pb-1 pl-1">
-            {about.askMeAbout.map((topic, i) => (
-              <li
-                key={topic}
-                className={`sticker-shadow w-[min(44vw,168px)] p-4 pb-6 transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1.5 hover:rotate-0 ${noteTints[i % 3]} ${noteTilt[i % 3]}`}
-              >
-                <span className="font-hand text-[23px] leading-[1.05]">{topic}</span>
-              </li>
-            ))}
-          </ul>
+          <Toolbox
+            tools={tools}
+            hint={about.toolbox.hint}
+            className="mx-auto max-w-[300px] sm:mx-0 sm:w-[300px] sm:shrink-0"
+          />
         </BentoTile>
       </div>
     </section>

@@ -67,7 +67,32 @@ export const about = {
     ],
     href: "https://github.com/shibilbasith/indialens-mcp",
   },
-  askMeAbout: ["multi-agent workflows", "RAG that cites its sources", "real-time apps on Socket.IO"],
+  // The box in the About bento. Up to 7 tools; list order = slot in the burst (0 top-left … 6 front-centre).
+  toolbox: {
+    label: "daily carry",
+    title: "What's in the box",
+    hint: "what's inside?",
+    tools: [
+      { name: "PostgreSQL", icon: "postgresql" },
+      { name: "TypeScript", icon: "typescript", tone: "pen" },
+      { name: "Claude", icon: "claude" },
+      { name: "Next.js", icon: "nextdotjs", tone: "ink" },
+      { name: "React", icon: "react" },
+      { name: "Docker", icon: "docker" },
+      { name: "Node.js", icon: "nodedotjs", tone: "marker" },
+    ] satisfies ToolboxItem[],
+  },
+};
+
+/** Tile fill in the toolbox: "card" shows the logo in its brand colour, the rest use site tokens. */
+export type ToolTone = "card" | "pen" | "ink" | "marker";
+export type ToolboxItem = StackItem & { tone?: ToolTone };
+
+// Interlude before Contact: a glass drop rolls over one giant word.
+export const interlude = {
+  word: "build.",
+  note: "wait for it",
+  captions: ["Interfaces that feel physical", "Architecture to pixels"],
 };
 
 export type ProjectLink = { label: string; href: string };

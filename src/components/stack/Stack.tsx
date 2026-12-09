@@ -1,20 +1,10 @@
 import { marqueeLogos, stackGroups } from "@/content/site";
-import { brand } from "@/lib/brands";
+import { brand, usableHex } from "@/lib/brands";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { Doodle } from "@/components/doodle/Doodle";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealHeading } from "@/components/ui/RevealHeading";
 import { LogoMarquee, type MarqueeLogo } from "./LogoMarquee";
-
-/** Very dark brand colours vanish in dark mode, so those logos keep the ink colour on hover. */
-function usableHex(hex: string) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  return lum < 0.22 || lum > 0.88 ? null : hex;
-}
 
 const titleFix: Record<string, string> = { reactquery: "TanStack Query", modelcontextprotocol: "MCP", nodedotjs: "Node.js" };
 

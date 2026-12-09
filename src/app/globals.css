@@ -51,6 +51,39 @@
   /* text waits for the ink to reach it before turning light */
   --dur-wash-text-delay: 80ms;
   --wash-dim: 0.45;
+
+  /* kraft card for the toolbox illustration (components/about/Toolbox.tsx) */
+  --kraft: #c98a59;
+  --kraft-2: #9a5f35;
+  --kraft-ink: #5a3418;
+
+  /*
+    toolbox motion, timed off the reference at 60fps:
+    unbox: tiles leave ~20ms apart, land in ~200ms with a small overshoot, settle by ~400ms.
+    pack: all drop back almost together, mostly in after ~85ms, a short dip-and-settle.
+  */
+  --dur-unbox: 420ms;
+  --ease-unbox: cubic-bezier(0.2, 1.3, 0.4, 1);
+  --stagger-unbox: 20ms;
+  --dur-pack: 240ms;
+  --ease-pack: cubic-bezier(0.15, 0.9, 0.35, 1.12);
+  --stagger-pack: 8ms;
+  /* how far (in % of the box stage) packed tiles rise when the box is hovered or focused */
+  --toolbox-peek: 2.5;
+
+  /*
+    Liquid glass (components/ui/GlassWord.tsx): a water drop that magnifies the ink
+    under it. The fill is a touch brighter than paper (glass gathers light); the rim
+    and shade reuse --shadow so they follow the theme.
+  */
+  --glass-fill: color-mix(in oklab, var(--paper) 55%, #fff);
+  --glass-edge: rgb(255 255 255 / 0.95);
+  --glass-glint: rgb(255 255 255 / 0.92);
+  --glass-rim: rgb(var(--shadow) / 0.34);
+  --glass-shade: rgb(var(--shadow) / 0.2);
+  --glass-caustic: rgb(255 255 255 / 0.85);
+  /* how much the drop magnifies what sits under it */
+  --glass-zoom: 1.24;
 }
 
 [data-theme="dark"] {
@@ -70,6 +103,16 @@
   --marker-ink: #15161a;
   --marker-hl: #4a5716;
   --shadow: 0 0 0;
+  --kraft: #946243;
+  --kraft-2: #5f3e27;
+  --kraft-ink: #2b190c;
+
+  --glass-fill: color-mix(in oklab, var(--paper) 90%, #fff);
+  --glass-edge: rgb(255 255 255 / 0.42);
+  --glass-glint: rgb(255 255 255 / 0.7);
+  --glass-rim: rgb(0 0 0 / 0.6);
+  --glass-shade: rgb(0 0 0 / 0.5);
+  --glass-caustic: rgb(255 255 255 / 0.1);
 }
 
 @theme inline {
@@ -445,6 +488,260 @@ html.js .kinetic-name {
   .wash-grid:hover .wash-tile:not(:hover) .wash-tile__fg {
     opacity: var(--wash-dim);
   }
+}
+
+/* ---------- liquid glass word (components/ui/GlassWord.tsx) ----------
+  Everything is measured in the stage's own width (cqw), so the word, the drops and
+  their path scale together from 360px up. Each drop is a lens: a clipped copy of the
+  word, counter-transformed so it lines up with the real word, then magnified.
+  JS only tweens a drop's unitless vars (--cx/--cy centre, --s size, --sx/--sy stretch,
+  --r tilt); every var feeds a transform, so nothing animates but transform + opacity.
+  With JS off (or reduced motion) the main drop simply rests on the word.
+*/
+.glass-stage {
+  position: relative;
+  container-type: inline-size;
+}
+.glass-word {
+  display: block;
+  width: 100cqw;
+  font-family: var(--font-display);
+  font-size: var(--glass-word-size, 34cqw);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+  font-variation-settings: "opsz" 96, "wdth" 100;
+}
+.glass-drop {
+  --cx: 50;
+  --cy: 18;
+  --d: 30;
+  --s: 1;
+  --sx: 1;
+  --sy: 1;
+  --r: 0;
+  /* 1% of the drop's diameter: rim and shade sizes scale with the drop */
+  --u: calc(var(--d) * 0.01cqw);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--d) * 1cqw);
+  height: calc(var(--d) * 1cqw);
+  pointer-events: none;
+  transform: translate(calc((var(--cx) - var(--d) / 2) * 1cqw), calc((var(--cy) - var(--d) / 2) * 1cqw));
+  will-change: transform;
+}
+.glass-drop__shape,
+.glass-drop__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: rotate(calc(var(--r) * 1deg)) scale(calc(var(--s) * var(--sx)), calc(var(--s) * var(--sy)));
+}
+/* light bends through the drop: a soft shadow with a bright caustic pooled inside it */
+.glass-drop__shade {
+  translate: calc(var(--u) * 9) calc(var(--u) * 20);
+  background:
+    radial-gradient(closest-side at 46% 40%, var(--glass-caustic), transparent 55%),
+    radial-gradient(closest-side, var(--glass-shade) 30%, transparent);
+}
+.glass-drop__shape {
+  overflow: hidden;
+  background: var(--glass-fill);
+  box-shadow:
+    inset 0 0 0 max(1px, calc(var(--u) * 0.5)) var(--glass-rim),
+    inset calc(var(--u) * 2.5) calc(var(--u) * 3.5) calc(var(--u) * 4) calc(var(--u) * -1) var(--glass-edge),
+    inset calc(var(--u) * -3) calc(var(--u) * -5) calc(var(--u) * 9) var(--glass-rim),
+    0 calc(var(--u) * 2) calc(var(--u) * 4) rgb(var(--shadow) / 0.16);
+}
+/* undo the shape's tilt + stretch, then magnify: the letters swell, they don't smear */
+.glass-drop__view {
+  position: absolute;
+  inset: 0;
+  transform: scale(
+      calc(var(--glass-zoom) / (var(--s) * var(--sx))),
+      calc(var(--glass-zoom) / (var(--s) * var(--sy)))
+    )
+    rotate(calc(var(--r) * -1deg));
+}
+.glass-drop__copy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--glass-fill);
+  color: var(--ink);
+  transform: translate(calc((var(--d) / 2 - var(--cx)) * 1cqw), calc((var(--d) / 2 - var(--cy)) * 1cqw));
+}
+/* specular highlights + the darker band where the edge folds the light back */
+.glass-drop__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 34% 20% at 34% 20%, var(--glass-glint), transparent 72%),
+    radial-gradient(circle at 74% 80%, var(--glass-glint) 0 2.5%, transparent 5%),
+    radial-gradient(circle, transparent 64%, color-mix(in oklab, var(--glass-rim) 45%, transparent) 100%);
+}
+
+/* ---------- toolbox (components/about/Toolbox.tsx) ----------
+  The stage is an inline-size container, 100 x 80 units (1 unit = 1cqw), so the layout
+  scales with the tile. Each tile carries its packed (--cx/--cy/--cr) and burst
+  (--ox/--oy/--or) slot plus a launch index (--i); `data-open` swaps which slot it uses.
+  Only transform animates. With JS off (no html.js) the box shows unpacked.
+*/
+.toolbox {
+  --lift: 0;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 100 / 80;
+}
+.toolbox__back {
+  position: absolute;
+  left: 21cqw;
+  top: 45.5cqw;
+  width: 58cqw;
+  height: 5cqw;
+}
+.toolbox__tiles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.toolbox__tile {
+  --tx: var(--cx);
+  --ty: calc(var(--cy) - var(--lift));
+  --tr: var(--cr);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 18cqw;
+  aspect-ratio: 1;
+  border: max(2px, 0.8cqw) solid var(--card);
+  border-radius: clamp(10px, 4cqw, 16px);
+  transform: translate(calc(var(--tx) * 1cqw - 50%), calc(var(--ty) * 1cqw - 50%)) rotate(calc(var(--tr) * 1deg));
+  /* pack: last out, first back in */
+  transition: transform var(--dur-pack) var(--ease-pack) calc((var(--n) - 1 - var(--i)) * var(--stagger-pack));
+  will-change: transform;
+}
+.toolbox[data-open="true"] .toolbox__tile,
+html:not(.js) .toolbox__tile {
+  --tx: var(--ox);
+  --ty: var(--oy);
+  --tr: var(--or);
+  transition: transform var(--dur-unbox) var(--ease-unbox) calc(var(--i) * var(--stagger-unbox));
+}
+/* packed tiles lift a little to say "press me" */
+.toolbox[data-open="false"]:has(.toolbox__front:focus-visible) {
+  --lift: var(--toolbox-peek);
+}
+@media (hover: hover) {
+  .toolbox[data-open="false"]:has(.toolbox__front:hover) {
+    --lift: var(--toolbox-peek);
+  }
+}
+
+/* sticker edge: on dark paper the cut-out border reads lighter than the tile */
+[data-theme="dark"] .toolbox__tile {
+  border-color: color-mix(in oklab, var(--card) 78%, var(--ink));
+}
+
+/* hand-written nudge, only while packed (decorative; the button carries the label) */
+.toolbox__hint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out-quart) 120ms;
+}
+.toolbox[data-open="true"] .toolbox__hint,
+html:not(.js) .toolbox__hint {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+.toolbox__hint-text {
+  position: absolute;
+  left: 1cqw;
+  top: 15cqw;
+  font-size: clamp(16px, 6cqw, 22px);
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+}
+.toolbox__hint-arrow {
+  position: absolute;
+  left: 40cqw;
+  top: 17cqw;
+  width: 17cqw;
+  height: 14cqw;
+}
+
+/* the button spans the front panel and the strip of tiles peeking over it */
+.toolbox__front {
+  position: absolute;
+  z-index: 2;
+  left: 21cqw;
+  top: 41cqw;
+  width: 58cqw;
+  height: 37cqw;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.toolbox__front:focus-visible {
+  border-radius: 16px;
+  outline-offset: 5px;
+}
+.toolbox__panel {
+  position: absolute;
+  inset: 9cqw 0 0;
+  border-radius: 4px 4px 16px 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--kraft) 86%, white) 0%,
+    var(--kraft) 42%,
+    color-mix(in oklab, var(--kraft) 86%, black) 100%
+  );
+  box-shadow:
+    inset 0 2px 0 color-mix(in oklab, var(--kraft) 70%, white),
+    inset 0 -3px 0 color-mix(in oklab, var(--kraft) 80%, black),
+    0 22px 34px -20px rgb(var(--shadow) / 0.5);
+  transition: transform 160ms var(--ease-out-quart);
+}
+.toolbox__front:active .toolbox__panel {
+  transform: translateY(0.6cqw) scale(0.985);
+}
+.toolbox__label {
+  position: absolute;
+  left: 4.5cqw;
+  top: 5.5cqw;
+  padding: 1.8cqw 3.2cqw 2.2cqw;
+  border-radius: 6px;
+  background: var(--card);
+  transform: rotate(-3deg);
+}
+.toolbox__mark {
+  position: absolute;
+  right: 4.5cqw;
+  bottom: 3.5cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--font-mono);
+  font-size: clamp(9px, 2.5cqw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kraft-ink);
 }
 
 /* rough-notation svgs never intercept pointer events */
