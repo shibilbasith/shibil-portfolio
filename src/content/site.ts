@@ -267,17 +267,53 @@ export const experience = {
   place: "Calicut, Kerala",
   start: "Mar 2023",
   points: [
-    "Design application architecture and build production features with React, Next.js, Node.js, Express and TypeScript.",
-    "Make the technical and infrastructure calls, and run production deployments across frontend, backend and cloud.",
-    "Integrate payments with Stripe, PayPal and Paymob, and Web3 wallets with MetaMask, WalletConnect and Wagmi.",
-    "Build real-time features with Socket.IO and WebSockets: chat, live location tracking, ticketing and live status updates.",
-    "Deploy and run apps on AWS (EC2, S3, CloudFront, ELB, RDS, SSM) behind Nginx, in Docker-based environments.",
-    "Bring AI into products with LLM APIs, RAG pipelines and AI workflows, together with the design and engineering teams.",
+    {
+      title: "Architecture & product features",
+      body: "Design application architecture and ship production features end to end, from data model to UI.",
+      tags: ["React", "Next.js", "Node.js", "Express", "TypeScript"],
+    },
+    {
+      title: "Technical calls & production deploys",
+      body: "Make the technical and infrastructure calls, and run production deployments across frontend, backend and cloud.",
+      tags: ["Frontend", "Backend", "Cloud"],
+    },
+    {
+      title: "Payments & Web3 wallets",
+      body: "Integrate card and online payments, and connect Web3 wallets for on-chain flows.",
+      tags: ["Stripe", "PayPal", "Paymob", "MetaMask", "WalletConnect", "Wagmi"],
+    },
+    {
+      title: "Real-time features",
+      body: "Chat, live location tracking, ticketing and live status updates that stay in sync as things happen.",
+      tags: ["Socket.IO", "WebSockets"],
+    },
+    {
+      title: "Cloud & infrastructure",
+      body: "Deploy and run apps on AWS (EC2, S3, CloudFront, ELB, RDS, SSM) behind Nginx, in Docker-based environments.",
+      tags: ["AWS", "Nginx", "Docker"],
+    },
+    {
+      title: "AI inside the product",
+      body: "Bring LLM APIs, RAG pipelines and AI workflows into products, together with the design and engineering teams.",
+      tags: ["LLM APIs", "RAG", "AI workflows"],
+    },
   ],
   rnd: [
-    "Explore and prototype internal products, automation tools and new ideas with the R&D team.",
-    "Worked on a Learning Management System and a React Native / Expo fast-food app.",
-    "Built Python security-checklist automation and packaged its environment with Docker.",
+    {
+      title: "Prototyping new ideas",
+      body: "Explore and prototype internal products, automation tools and new ideas with the R&D team.",
+      tags: ["Prototypes", "Automation"],
+    },
+    {
+      title: "An LMS and a fast-food app",
+      body: "Worked on a Learning Management System and a React Native / Expo fast-food ordering app.",
+      tags: ["React Native", "Expo"],
+    },
+    {
+      title: "Security checklist automation",
+      body: "Built Python security-checklist automation and packaged its environment with Docker.",
+      tags: ["Python", "Docker"],
+    },
   ],
 };
 

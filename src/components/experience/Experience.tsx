@@ -7,14 +7,36 @@ import { experienceScenes } from "@/lib/scenes";
 import { ExperienceStage } from "./ExperienceStage";
 import { ScrollLine } from "./ScrollLine";
 
-function Point({ text, i, idx }: { text: string; i: number; idx: number }) {
+type Entry = { title: string; body: string; tags: string[] };
+
+function Point({ entry, i, idx }: { entry: Entry; i: number; idx: number }) {
   return (
     <li className="relative" data-exp-point={idx}>
-      <Reveal delay={0.04 * (i % 3)} y={18} amount={0.6}>
-        <span aria-hidden="true" className="exp-dot absolute -left-8 top-[1.55rem] grid size-5 place-items-center rounded-full border-2 border-pen bg-paper md:-left-12 md:top-[1.65rem] md:size-7">
+      <Reveal delay={0.04 * (i % 3)} y={18} amount={0.5}>
+        <span aria-hidden="true" className="exp-dot absolute -left-8 top-[1.4rem] z-10 grid size-5 place-items-center rounded-full border-2 border-pen bg-paper md:-left-12 md:top-[1.55rem] md:size-7">
           <span className="size-1.5 rounded-full bg-pen md:size-2" />
         </span>
-        <p className="py-4 text-[17px] leading-[1.6] text-ink-2 md:text-[19px]">{text}</p>
+        <div className="exp-row -mx-3 rounded-2xl border border-transparent px-3 py-4 md:-mx-5 md:px-5 md:py-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <h4 className="exp-title font-display text-[19px] font-bold leading-[1.25] tracking-[-0.01em] text-ink md:text-[22px]">
+              {entry.title}
+            </h4>
+            <span aria-hidden="true" className="exp-num shrink-0 font-mono text-[12.5px] tabular-nums text-ink-3">
+              {String(idx + 1).padStart(2, "0")}
+            </span>
+          </div>
+          <p className="exp-body mt-1.5 max-w-[62ch] text-[16px] leading-[1.6] text-ink-2 md:text-[17px]">{entry.body}</p>
+          <ul aria-label="Tools" className="mt-3.5 flex flex-wrap gap-1.5">
+            {entry.tags.map((t) => (
+              <li
+                key={t}
+                className="exp-tag rounded-full border border-line px-2.5 py-[3px] font-mono text-[12px] leading-5 text-ink-2"
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </Reveal>
     </li>
   );
@@ -61,20 +83,28 @@ export function Experience() {
         {/* bottom room keeps the sticky sketch panel pinned while the last bullets pass */}
         <div className="lg:col-span-8 [@media(min-width:1024px)_and_(min-height:760px)]:pb-[calc(100dvh-500px)]">
           <ScrollLine>
-            <ul>
+            <ul className="space-y-1">
               {experience.points.map((p, i) => (
-                <Point key={i} text={p} i={i} idx={i} />
+                <Point key={p.title} entry={p} i={i} idx={i} />
               ))}
             </ul>
-            <div className="mt-10 flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-full bg-pen text-on-pen">
-                <Flask size={19} weight="bold" />
-              </span>
-              <h3 className="font-display text-[26px] font-bold tracking-tight text-ink">R&amp;D team</h3>
-            </div>
-            <ul className="mt-2">
+            <Reveal y={14} amount={0.8}>
+              <div className="relative mb-2 mt-10 md:mt-12">
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-[38px] top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-pen text-on-pen ring-[6px] ring-paper md:-left-[54px] md:size-10"
+                >
+                  <Flask size={17} weight="bold" />
+                </span>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-dashed border-line-strong py-4">
+                  <h3 className="font-display text-[24px] font-bold tracking-tight text-ink md:text-[28px]">R&amp;D team</h3>
+                  <p className="font-hand text-[21px] leading-none text-pen">side quests &amp; prototypes</p>
+                </div>
+              </div>
+            </Reveal>
+            <ul className="space-y-1">
               {experience.rnd.map((p, i) => (
-                <Point key={i} text={p} i={i} idx={experience.points.length + i} />
+                <Point key={p.title} entry={p} i={i} idx={experience.points.length + i} />
               ))}
             </ul>
           </ScrollLine>
