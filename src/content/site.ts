@@ -82,7 +82,7 @@ export type Project = {
   stack: StackItem[];
   links?: ProjectLink[];
   tint: "card" | "pen" | "marker" | "paper";
-  diagram: "agents" | "rag" | "mcp" | "exam";
+  diagram: "agents" | "rag" | "mcp" | "exam" | "canvas";
 };
 
 export const projects: Project[] = [
@@ -128,6 +128,28 @@ export const projects: Project[] = [
     links: [{ label: "Live demo", href: "https://docchat-ecly.onrender.com/" }],
     tint: "pen",
     diagram: "rag",
+  },
+  {
+    slug: "colab-ai",
+    title: "Colab AI",
+    kind: "Real-time collaborative canvas",
+    summary:
+      "An infinite canvas where a revenue chart, a hand-drawn arrow and a sticky note are the same kind of object, edited live by everyone on the board.",
+    points: [
+      "Live cursors, presence, comment threads and viewer, commenter and editor roles that the server enforces, synced over WebSockets as element-level changes.",
+      "The server holds each board in memory and saves it to PostgreSQL in the background, so late joiners get the board as it stands and dropped connections recover.",
+      "An AI command bar turns prompts like \"chart Q1 vs Q2\" into canvas operations through Claude, with Stripe subscriptions for the Premium plan.",
+    ],
+    stack: [
+      { name: "React", icon: "react" },
+      { name: "TypeScript", icon: "typescript" },
+      { name: "Fastify", icon: "fastify" },
+      { name: "PostgreSQL", icon: "postgresql" },
+      { name: "Claude", icon: "claude" },
+    ],
+    links: [{ label: "Live demo", href: "https://colab-ai-2112-ma19.onrender.com" }],
+    tint: "card",
+    diagram: "canvas",
   },
   {
     slug: "indialens",
@@ -187,14 +209,6 @@ export type Build = {
 export const buildCategories = ["All", "AI", "Real-time", "Commerce & Web3", "Mobile & tools"] as const;
 
 export const moreBuilds: Build[] = [
-  {
-    title: "Colab AI",
-    category: "Real-time",
-    blurb:
-      "A collaborative infinite canvas where charts, sketches and sticky notes sit side by side, synced live between everyone on the board.",
-    tags: ["React", "Fastify", "WebSockets", "Prisma", "PostgreSQL", "Stripe"],
-    href: "https://colab-ai-2112-ma19.onrender.com",
-  },
   {
     title: "Coder AI",
     category: "AI",

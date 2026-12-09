@@ -1,7 +1,7 @@
 import type { SketchSpec } from "@/lib/sketch";
 
 /** Hand-drawn system sketches for the featured projects (viewBox 640 x 440). */
-export const diagrams: Record<"agents" | "rag" | "mcp" | "exam", SketchSpec> = {
+export const diagrams: Record<"agents" | "rag" | "mcp" | "exam" | "canvas", SketchSpec> = {
   agents: {
     title: "AI Software Organisation: request flows through budget, planning, architecture, dev agents, review, QA and a human gate before deploy; a model router serves the agents.",
     seed: 3,
@@ -92,6 +92,34 @@ export const diagrams: Record<"agents" | "rag" | "mcp" | "exam", SketchSpec> = {
     texts: [
       { x: 522, y: 372, text: "19 tools", size: 24, rotate: -4 },
       { x: 522, y: 398, text: "en, hi, ml, ta names", size: 15, tone: "muted", rotate: -4 },
+    ],
+  },
+
+  canvas: {
+    title: "Colab AI: everyone on a board sends element-level changes to a Fastify WebSocket sync server that holds the room in memory and saves it to PostgreSQL; the AI command bar sends prompts to Claude, which returns canvas operations; Stripe webhooks unlock the Premium plan.",
+    seed: 23,
+    size: [640, 440],
+    nodes: [
+      { id: "you", shape: "person", x: 30, y: 20, w: 60, h: 84, label: "you", labelAt: "below" },
+      { id: "mate", shape: "person", x: 30, y: 200, w: 60, h: 84, label: "teammate", labelAt: "below" },
+      { id: "sync", shape: "box", x: 170, y: 110, w: 190, h: 90, label: "sync server", sub: "Fastify + WebSockets", fill: "marker" },
+      { id: "pg", shape: "cyl", x: 452, y: 14, w: 156, h: 112, label: "PostgreSQL", sub: "via Prisma", fill: "pen" },
+      { id: "claude", shape: "ellipse", x: 420, y: 196, w: 190, h: 84, label: "Claude", sub: "or built-in parser" },
+      { id: "cmd", shape: "box", x: 120, y: 340, w: 200, h: 66, label: "AI command bar", sub: "\"chart Q1 vs Q2\"" },
+      { id: "stripe", shape: "box", x: 410, y: 340, w: 200, h: 66, label: "Stripe webhook", sub: "the only thing that grants a plan" },
+    ],
+    edges: [
+      { from: "you", to: "sync", both: true, label: "element deltas", lx: 168, ly: 86 },
+      { from: "mate", to: "sync", both: true },
+      { from: "sync", to: "pg", label: "debounced save", lx: 440, ly: 140 },
+      { from: "mate", to: "cmd", dashed: true },
+      { from: "cmd", to: "claude" },
+      { from: "claude", to: "sync", label: "canvas ops", lx: 384, ly: 226 },
+      { from: "stripe", to: "claude", dashed: true, label: "unlocks Premium", lx: 438, ly: 322 },
+    ],
+    texts: [
+      { x: 176, y: 252, text: "one board, many people", size: 20, anchor: "start", rotate: -4 },
+      { x: 365, y: 432, text: "live cursors, comment threads, server-enforced roles", size: 15, tone: "muted" },
     ],
   },
 
