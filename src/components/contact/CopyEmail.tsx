@@ -25,10 +25,10 @@ export function CopyEmail({ email }: { email: string }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3 md:gap-5">
+    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 md:gap-5">
       <a
         href={`mailto:${email}`}
-        className="group relative font-display text-[clamp(1.6rem,4.4vw,3.6rem)] font-bold tracking-[-0.03em] text-ink"
+        className="group relative font-display text-[min(6vw,1.75rem)] font-bold tracking-[-0.03em] text-ink sm:text-[clamp(1.6rem,4.4vw,3.6rem)]"
       >
         {email}
         <span className="absolute -bottom-1 left-0 h-[3px] w-full origin-left scale-x-0 rounded-full bg-pen transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
@@ -37,7 +37,7 @@ export function CopyEmail({ email }: { email: string }) {
         <MagneticButton
           onClick={copy}
           aria-label="Copy email address"
-          className="size-12 items-center justify-center rounded-full border border-line-strong text-ink transition-colors hover:bg-ink hover:text-paper"
+          className="size-11 items-center justify-center rounded-full border border-line-strong sm:size-12 text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           {state === "copied" ? <Check size={20} weight="bold" /> : <Copy size={20} weight="bold" />}
         </MagneticButton>

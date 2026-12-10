@@ -94,9 +94,9 @@ export function StickerBoard({
         delay={0.75}
         z={z("polaroid")}
         onLift={lift}
-        className="left-1/2 top-1/2 -ml-[118px] -mt-[150px] sm:-ml-[128px] sm:-mt-[160px]"
+        className="left-1/2 top-1/2 -ml-[104px] -mt-[136px] sm:-ml-[128px] sm:-mt-[160px]"
       >
-        <div className="sticker-shadow relative w-[236px] rounded-[6px] bg-[#fdfdfb] p-3 pb-14 sm:w-[256px]">
+        <div className="sticker-shadow relative w-[208px] rounded-[6px] bg-[#fdfdfb] p-3 pb-12 sm:w-[256px] sm:pb-14">
           <span className="tape absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-[-4deg]" />
           <div className="relative aspect-[4/4.4] overflow-hidden rounded-[3px] bg-pen">
             {photo ? (
@@ -124,7 +124,7 @@ export function StickerBoard({
               </div>
             )}
           </div>
-          <p className="absolute inset-x-0 bottom-3 text-center font-hand text-[25px] leading-none text-[#15161a]">
+          <p className="absolute inset-x-0 bottom-3 text-center font-hand text-[22px] leading-none sm:text-[25px] text-[#15161a]">
             shibil, full-stack @ ioss
           </p>
         </div>
@@ -140,7 +140,7 @@ export function StickerBoard({
         onLift={lift}
         className="left-[2%] top-[1%] sm:left-[6%]"
       >
-        <div className="sticker-shadow relative grid size-[118px] place-items-center rounded-full bg-pen text-on-pen ring-[5px] ring-[#fdfdfb]">
+        <div className="sticker-shadow relative grid size-[104px] place-items-center rounded-full bg-pen sm:size-[118px] text-on-pen ring-[5px] ring-[#fdfdfb]">
           <svg viewBox="0 0 120 120" className="spin-slow absolute inset-0 size-full" aria-hidden="true">
             <defs>
               <path id="seal-circle" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
@@ -168,13 +168,13 @@ export function StickerBoard({
         onLift={lift}
         className="right-[2%] top-[6%] sm:right-[8%] lg:right-[0%]"
       >
-        <div className="sticker-shadow grid size-[84px] place-items-center rounded-full bg-[#15161a] ring-[5px] ring-[#fdfdfb]">
+        <div className="sticker-shadow grid size-[72px] place-items-center rounded-full bg-[#15161a] sm:size-[84px] ring-[5px] ring-[#fdfdfb]">
           <motion.span
             className="block"
             whileHover={{ rotate: 180 }}
             transition={{ type: "spring", stiffness: 120, damping: 10 }}
           >
-            <Logo mark={brands.react} className="size-12" />
+            <Logo mark={brands.react} className="size-10 sm:size-12" />
           </motion.span>
         </div>
       </Sticker>

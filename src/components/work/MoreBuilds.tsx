@@ -5,13 +5,15 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/r
 import { ArrowUpRight, Broadcast, CaretDown, Sparkle, Storefront, Wrench, type Icon } from "@phosphor-icons/react";
 import { buildCategories, moreBuilds, type Build } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { WashTile, WashTileIcon, type WashTone } from "@/components/ui/WashTile";
 
 type Category = (typeof buildCategories)[number];
 
-/** How many builds show before "Show more". */
+/** How many builds show before "Show more" (fewer on phones, where cards stack one per row). */
 const LIMIT = 6;
+const LIMIT_PHONE = 4;
 
 /** Each category gets its own ink and icon, so the wash also tells you what kind of build it is. */
 const CATEGORY_STYLE: Record<Build["category"], { tone: WashTone; icon: Icon }> = {
@@ -26,10 +28,12 @@ export function MoreBuilds() {
   const [cat, setCat] = useState<Category>("All");
   const [expanded, setExpanded] = useState(false);
   const reduce = useReducedMotion();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const limit = phone ? LIMIT_PHONE : LIMIT;
   const listRef = useRef<HTMLUListElement>(null);
   const filtered = cat === "All" ? moreBuilds : moreBuilds.filter((b) => b.category === cat);
-  const hidden = Math.max(0, filtered.length - LIMIT);
-  const shown = expanded ? filtered : filtered.slice(0, LIMIT);
+  const hidden = Math.max(0, filtered.length - limit);
+  const shown = expanded ? filtered : filtered.slice(0, limit);
 
   const toggle = () => {
     if (expanded) {
@@ -47,7 +51,11 @@ export function MoreBuilds() {
   return (
     <div>
       <LayoutGroup id="builds-filter">
-        <div role="group" aria-label="Filter builds by category" className="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label="Filter builds by category"
+          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {buildCategories.map((c) => {
             const count = c === "All" ? moreBuilds.length : moreBuilds.filter((b) => b.category === c).length;
             const on = cat === c;
@@ -61,7 +69,7 @@ export function MoreBuilds() {
                   setExpanded(false);
                 }}
                 className={cn(
-                  "relative h-10 rounded-full px-4 text-[14px] font-medium transition-colors",
+                  "relative h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors",
                   on ? "text-paper" : "text-ink-2 hover:text-ink",
                 )}
               >
@@ -82,7 +90,7 @@ export function MoreBuilds() {
         </div>
       </LayoutGroup>
 
-      <motion.ul ref={listRef} id="more-builds-list" layout={!reduce} className="wash-grid mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
+      <motion.ul ref={listRef} id="more-builds-list" layout={!reduce} className="wash-grid mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:grid-cols-2 md:gap-4 xl:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((b) => {
             const { tone, icon: CategoryIcon } = CATEGORY_STYLE[b.category];
@@ -100,7 +108,7 @@ export function MoreBuilds() {
                   seed={moreBuilds.indexOf(b)}
                   href={b.href}
                   external={Boolean(b.href)}
-                  className="flex h-full flex-col border border-line bg-card p-6 hover:border-line-strong"
+                  className="flex h-full flex-col border border-line bg-card p-5 hover:border-line-strong sm:p-6"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex items-center gap-2.5">
@@ -118,11 +126,11 @@ export function MoreBuilds() {
                       />
                     )}
                   </div>
-                  <h4 className="mt-4 font-display text-[22px] font-bold leading-tight tracking-tight text-(color:--tile-fg)">
+                  <h4 className="mt-3 font-display text-[20px] sm:mt-4 sm:text-[22px] font-bold leading-tight tracking-tight text-(color:--tile-fg)">
                     {b.title}
                   </h4>
-                  <p className="mt-2 text-[15px] leading-relaxed text-(color:--tile-fg-2)">{b.blurb}</p>
-                  <p className="mt-auto pt-5 font-mono text-[12px] leading-relaxed text-(color:--tile-fg-3)">
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-(color:--tile-fg-2) sm:text-[15px]">{b.blurb}</p>
+                  <p className="mt-auto pt-4 font-mono text-[12px] sm:pt-5 leading-relaxed text-(color:--tile-fg-3)">
                     {b.tags.join(", ")}
                   </p>
                 </WashTile>
@@ -133,7 +141,7 @@ export function MoreBuilds() {
       </motion.ul>
 
       {hidden > 0 && (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-6 flex justify-center sm:mt-8">
           <MagneticButton
             onClick={toggle}
             aria-expanded={expanded}

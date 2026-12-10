@@ -91,7 +91,7 @@ export function Nav() {
             <MagneticButton
               href={profile.resume}
               external
-              className="hidden h-10 items-center rounded-full border border-line-strong px-4 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper sm:inline-flex"
+              className="h-10 items-center rounded-full border border-line-strong px-4 text-[14px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-paper max-sm:hidden"
             >
               Resume
               <DownloadSimple size={16} weight="bold" />

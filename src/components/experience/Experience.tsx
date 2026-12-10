@@ -16,17 +16,17 @@ function Point({ entry, i, idx }: { entry: Entry; i: number; idx: number }) {
         <span aria-hidden="true" className="exp-dot absolute -left-8 top-[1.4rem] z-10 grid size-5 place-items-center rounded-full border-2 border-pen bg-paper md:-left-12 md:top-[1.55rem] md:size-7">
           <span className="size-1.5 rounded-full bg-pen md:size-2" />
         </span>
-        <div className="exp-row -mx-3 rounded-2xl border border-transparent px-3 py-4 md:-mx-5 md:px-5 md:py-5">
+        <div className="exp-row -ml-3 rounded-2xl border border-transparent px-3 py-3.5 sm:-mx-3 sm:py-4 md:-mx-5 md:px-5 md:py-5">
           <div className="flex items-baseline justify-between gap-4">
-            <h4 className="exp-title font-display text-[19px] font-bold leading-[1.25] tracking-[-0.01em] text-ink md:text-[22px]">
+            <h4 className="exp-title font-display text-[18px] sm:text-[19px] font-bold leading-[1.25] tracking-[-0.01em] text-ink md:text-[22px]">
               {entry.title}
             </h4>
             <span aria-hidden="true" className="exp-num shrink-0 font-mono text-[12.5px] tabular-nums text-ink-3">
               {String(idx + 1).padStart(2, "0")}
             </span>
           </div>
-          <p className="exp-body mt-1.5 max-w-[62ch] text-[16px] leading-[1.6] text-ink-2 md:text-[17px]">{entry.body}</p>
-          <ul aria-label="Tools" className="mt-3.5 flex flex-wrap gap-1.5">
+          <p className="exp-body mt-1.5 max-w-[62ch] text-[15px] leading-[1.6] text-ink-2 sm:text-[16px] md:text-[17px]">{entry.body}</p>
+          <ul aria-label="Tools" className="mt-3.5 flex flex-wrap gap-1.5 max-sm:hidden">
             {entry.tags.map((t) => (
               <li
                 key={t}
@@ -44,7 +44,7 @@ function Point({ entry, i, idx }: { entry: Entry; i: number; idx: number }) {
 
 export function Experience() {
   return (
-    <section id="experience" aria-labelledby="exp-title" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28 [@media(min-width:1024px)_and_(min-height:760px)]:pb-4">
+    <section id="experience" aria-labelledby="exp-title" className="mx-auto max-w-[1400px] px-5 py-16 md:px-10 md:py-28 [@media(min-width:1024px)_and_(min-height:760px)]:pb-4">
       <div id="exp-title">
         <RevealHeading
           segments={["Where I work"]}
@@ -52,11 +52,11 @@ export function Experience() {
         />
       </div>
 
-      <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-16">
+      <div className="mt-10 grid gap-8 md:mt-16 md:gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <Reveal className="lg:sticky lg:top-28">
-            <div className="rounded-[24px] border border-line bg-card px-6 py-5">
-              <p className="font-display text-[26px] font-bold leading-[1.05] tracking-tight text-ink">
+            <div className="rounded-[24px] border border-line bg-card px-5 py-5 sm:px-6">
+              <p className="font-display text-[23px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[26px]">
                 {experience.company}
               </p>
               <p className="mt-1 text-[15px] leading-snug text-ink-2">{experience.role}</p>
@@ -89,7 +89,7 @@ export function Experience() {
               ))}
             </ul>
             <Reveal y={14} amount={0.8}>
-              <div className="relative mb-2 mt-10 md:mt-12">
+              <div className="relative mb-2 mt-8 md:mt-12">
                 <span
                   aria-hidden="true"
                   className="absolute -left-[38px] top-1/2 z-10 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-pen text-on-pen ring-[6px] ring-paper md:-left-[54px] md:size-10"

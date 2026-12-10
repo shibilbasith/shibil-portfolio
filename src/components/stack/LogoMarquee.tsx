@@ -22,13 +22,13 @@ const wrap = (min: number, max: number, v: number) => {
 function Item({ logo }: { logo: MarqueeLogo }) {
   return (
     <li
-      className="group flex shrink-0 items-center gap-3 px-6 text-ink-3 transition-colors duration-300 hover:text-[var(--brand)] md:px-9"
+      className="group flex shrink-0 items-center gap-2.5 px-5 text-ink-3 transition-colors duration-300 hover:text-[var(--brand)] md:px-9"
       style={{ ["--brand" as string]: logo.hex ?? "var(--ink)" }}
     >
-      <svg viewBox="0 0 24 24" className="size-8 fill-current md:size-10" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-7 fill-current md:size-10" aria-hidden="true">
         <path d={logo.path} />
       </svg>
-      <span className="font-display text-[22px] font-semibold tracking-tight text-ink-2 md:text-[26px]">{logo.title}</span>
+      <span className="font-display text-[19px] font-semibold tracking-tight text-ink-2 md:text-[26px]">{logo.title}</span>
     </li>
   );
 }

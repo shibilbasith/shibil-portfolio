@@ -19,7 +19,7 @@ export function About() {
   });
 
   return (
-    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
+    <section id="about" aria-labelledby="about-title" className="mx-auto max-w-[1400px] px-5 py-16 md:px-10 md:py-28">
       <div id="about-title">
         <RevealHeading
           segments={[
@@ -30,10 +30,10 @@ export function About() {
         />
       </div>
 
-      <div className="mt-12 grid auto-rows-[minmax(200px,auto)] grid-cols-1 gap-3 md:mt-16 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
+      <div className="mt-10 grid grid-cols-1 gap-3 md:mt-16 md:auto-rows-[minmax(200px,auto)] md:grid-cols-2 md:gap-4 lg:grid-cols-4">
         {/* Bio */}
-        <BentoTile className="flex flex-col justify-between gap-10 bg-card md:col-span-2 lg:row-span-2 lg:p-9">
-          <div className="space-y-6 text-[20px] font-medium leading-[1.45] tracking-[-0.01em] text-ink md:text-[23px]">
+        <BentoTile className="flex flex-col justify-between gap-8 bg-card md:gap-10 md:col-span-2 lg:row-span-2 lg:p-9">
+          <div className="space-y-5 text-[18px] font-medium leading-[1.45] tracking-[-0.01em] text-ink sm:text-[20px] md:space-y-6 md:text-[23px]">
             <p>
               {about.bio[0].before}
               <Annotate type="underline" tone="pen" delay={500}>
@@ -54,43 +54,43 @@ export function About() {
               <MapPin size={18} weight="bold" className="text-pen" />
               {profile.location}
             </p>
-            <Doodle name="smiley" className="size-14 text-pen" delay={0.4} />
+            <Doodle name="smiley" className="size-11 shrink-0 text-pen md:size-14" delay={0.4} />
           </div>
         </BentoTile>
 
         {/* Years */}
-        <BentoTile delay={0.06} spotlight="var(--on-pen)" className="flex flex-col justify-between border-transparent bg-pen text-on-pen">
+        <BentoTile delay={0.06} spotlight="var(--on-pen)" className="flex items-end justify-between gap-4 border-transparent bg-pen text-on-pen md:flex-col md:items-stretch">
           <div className="flex items-start justify-between">
-            <span className="font-display text-[96px] font-extrabold leading-[0.8] tracking-[-0.05em] md:text-[112px]">
+            <span className="font-display text-[80px] font-extrabold leading-[0.8] tracking-[-0.05em] md:text-[112px]">
               <CountUp to={about.years} suffix="+" />
             </span>
-            <Doodle name="sparkle" className="size-9" delay={0.9} />
+            <Doodle name="sparkle" className="size-9 max-md:hidden" delay={0.9} />
           </div>
-          <p className="max-w-[18ch] text-[16px] font-medium leading-snug opacity-90">years shipping production software</p>
+          <p className="max-w-[18ch] text-[15px] font-medium leading-snug opacity-90 max-md:text-right md:text-[16px]">years shipping production software</p>
         </BentoTile>
 
         {/* Education */}
-        <BentoTile delay={0.12} className="paper-dots flex flex-col justify-between bg-card">
-          <span className="grid size-12 place-items-center rounded-full border border-line-strong text-ink">
+        <BentoTile delay={0.12} className="paper-dots flex items-start gap-4 bg-card md:flex-col md:justify-between md:gap-0">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink md:size-12">
             <GraduationCap size={24} weight="bold" />
           </span>
           <div>
-            <p className="font-display text-[22px] font-bold leading-tight tracking-tight text-ink">{about.education.degree}</p>
+            <p className="font-display text-[20px] font-bold leading-tight tracking-tight text-ink md:text-[22px]">{about.education.degree}</p>
             <p className="mt-1 text-[14.5px] leading-snug text-ink-2">{about.education.school}</p>
             <p className="mt-2 font-mono text-[12.5px] text-ink-3">{about.education.period}</p>
           </div>
         </BentoTile>
 
         {/* Award */}
-        <BentoTile delay={0.08} spotlight="var(--ink)" className="flex flex-col justify-between gap-6 border-transparent bg-marker text-marker-ink md:col-span-2">
+        <BentoTile delay={0.08} spotlight="var(--ink)" className="flex flex-col justify-between gap-5 border-transparent bg-marker md:gap-6 text-marker-ink md:col-span-2">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-display text-[26px] font-bold leading-tight tracking-tight md:text-[30px]">
+              <p className="font-display text-[24px] font-bold leading-tight tracking-tight md:text-[30px]">
                 {about.award.title}
               </p>
               <p className="mt-1 text-[15px] font-medium opacity-75">Four times in a row at {about.award.org}</p>
             </div>
-            <Doodle name="crown" className="size-12 shrink-0" delay={1.3} />
+            <Doodle name="crown" className="size-10 shrink-0 md:size-12" delay={1.3} />
           </div>
           <AwardStamps periods={about.award.periods} />
         </BentoTile>
@@ -109,14 +109,14 @@ export function About() {
                 GitHub <ArrowUpRight size={14} weight="bold" />
               </MagneticButton>
             </div>
-            <p className="mt-3 font-display text-[30px] font-bold leading-none tracking-tight text-ink">{about.now.name}</p>
-            <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-ink-2">{about.now.blurb}</p>
+            <p className="mt-3 font-display text-[26px] font-bold leading-none tracking-tight text-ink md:text-[30px]">{about.now.name}</p>
+            <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-ink-2 md:text-[15.5px]">{about.now.blurb}</p>
           </div>
           <PromptTicker prompts={about.now.prompts} />
         </BentoTile>
 
         {/* Toolbox: press the box to unpack it */}
-        <BentoTile delay={0.1} className="flex flex-col gap-4 bg-card sm:flex-row sm:items-end sm:justify-between md:col-span-2">
+        <BentoTile delay={0.1} className="flex flex-col gap-4 bg-card max-sm:hidden sm:flex-row sm:items-end sm:justify-between md:col-span-2">
           <div className="flex flex-col gap-4 self-stretch sm:justify-between">
             <div>
               <p className="font-hand text-[24px] leading-none text-pen">{about.toolbox.label}</p>

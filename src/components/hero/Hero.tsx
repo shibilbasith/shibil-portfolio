@@ -23,7 +23,7 @@ export function Hero() {
   return (
     <HeroShell
       id="top"
-      className="relative mx-auto grid min-h-[100dvh] max-w-[1400px] grid-cols-1 content-center gap-x-6 gap-y-10 overflow-x-clip px-5 pb-14 pt-28 md:px-10 lg:grid-cols-12 lg:pt-24"
+      className="relative mx-auto grid min-h-[100dvh] max-w-[1400px] grid-cols-1 content-center gap-x-6 gap-y-8 overflow-x-clip px-5 pb-12 pt-24 sm:gap-y-10 sm:pb-14 sm:pt-28 md:px-10 lg:grid-cols-12 lg:pt-24"
     >
       <div className="relative z-[1] lg:col-span-8">
         <div className="mb-2 flex items-end gap-1 pl-1 text-pen md:mb-3">
@@ -51,7 +51,7 @@ export function Hero() {
         </div>
 
         <Reveal onLoad delay={0.55}>
-          <p className="mt-7 max-w-[34ch] text-[19px] leading-[1.45] text-ink-2 md:mt-9 md:text-[23px]">
+          <p className="mt-6 max-w-[34ch] text-[18px] leading-[1.45] text-ink-2 md:mt-9 md:text-[23px]">
             {hero.lead}{" "}
             <Annotate type="highlight" tone="marker" delay={1400} iterations={1} duration={700}>
               <span className="text-ink">{hero.highlight}</span>
@@ -61,17 +61,17 @@ export function Hero() {
         </Reveal>
 
         <Reveal onLoad delay={0.7}>
-          <div className="mt-8 flex flex-wrap items-center gap-3 md:mt-10">
+          <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-10">
             <MagneticButton
               href={`mailto:${profile.email}`}
-              className="h-[52px] items-center rounded-full bg-ink px-7 text-[16px] font-medium text-paper transition-colors duration-300 hover:bg-pen hover:text-on-pen"
+              className="h-[52px] items-center rounded-full bg-ink px-6 sm:px-7 text-[16px] font-medium text-paper transition-colors duration-300 hover:bg-pen hover:text-on-pen"
             >
               Email me
               <ArrowUpRight size={18} weight="bold" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </MagneticButton>
             <MagneticButton
               href="#work"
-              className="h-[52px] items-center rounded-full border border-line-strong px-6 text-[16px] font-medium text-ink transition-colors hover:border-ink"
+              className="h-[52px] items-center rounded-full border border-line-strong px-5 sm:px-6 text-[16px] font-medium text-ink transition-colors hover:border-ink"
             >
               See work
               <ArrowDown size={17} weight="bold" className="transition-transform duration-300 group-hover:translate-y-0.5" />
@@ -80,7 +80,7 @@ export function Hero() {
         </Reveal>
       </div>
 
-      <div className="relative h-[460px] sm:h-[500px] lg:col-span-4 lg:h-[560px]">
+      <div className="relative h-[400px] sm:h-[500px] lg:col-span-4 lg:h-[560px]">
         <StickerBoard
           photo={hasPhoto ? "/me.jpg" : null}
           brands={{
@@ -90,7 +90,7 @@ export function Hero() {
             node: mark("nodedotjs"),
           }}
         />
-        <div className="pointer-events-none absolute -bottom-8 left-[18%] flex items-start gap-1 text-ink-3 sm:left-[24%] lg:-bottom-4 lg:left-[16%]">
+        <div className="pointer-events-none absolute -bottom-6 left-[18%] flex items-start gap-1 text-ink-3 sm:left-[24%] lg:-bottom-4 lg:left-[16%]">
           <Doodle name="arrowUpRight" immediate delay={2} className="size-9 -scale-x-100 rotate-[200deg]" strokeWidth={1.8} />
           <span className="mt-6 -rotate-2 font-hand text-[22px] leading-none">go on, drag them around</span>
         </div>
