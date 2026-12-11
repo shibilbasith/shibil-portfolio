@@ -1,7 +1,7 @@
 import type { SketchSpec } from "@/lib/sketch";
 
 /** Hand-drawn system sketches for the featured projects (viewBox 640 x 440). */
-export const diagrams: Record<"agents" | "rag" | "mcp" | "exam" | "canvas", SketchSpec> = {
+export const diagrams: Record<"agents" | "rag" | "mcp" | "exam" | "canvas" | "race", SketchSpec> = {
   agents: {
     title: "AI Software Organisation: request flows through budget, planning, architecture, dev agents, review, QA and a human gate before deploy; a model router serves the agents.",
     seed: 3,
@@ -120,6 +120,34 @@ export const diagrams: Record<"agents" | "rag" | "mcp" | "exam" | "canvas", Sket
     texts: [
       { x: 176, y: 252, text: "one board, many people", size: 20, anchor: "start", rotate: -4 },
       { x: 365, y: 432, text: "live cursors, comment threads, server-enforced roles", size: 15, tone: "muted" },
+    ],
+  },
+
+  race: {
+    title: "Paper Racers: each player's car runs its physics on their own machine and sends its state to a Node WebSocket race server, which runs the room and forwards every car 20 times a second; remote cars are drawn 120 ms behind and smoothed. Track, physics and room code are shared by client and server, so with no server the same room runs in the browser.",
+    seed: 29,
+    size: [640, 440],
+    nodes: [
+      { id: "you", shape: "person", x: 24, y: 22, w: 60, h: 84, label: "you", labelAt: "below" },
+      { id: "car", shape: "box", x: 124, y: 34, w: 168, h: 66, label: "your car", sub: "60 Hz physics, local" },
+      { id: "shared", shape: "box", x: 446, y: 22, w: 178, h: 74, label: "src/shared", sub: "track, physics, room", fill: "pen" },
+      { id: "server", shape: "box", x: 236, y: 176, w: 184, h: 90, label: "race server", sub: "Node + ws rooms", fill: "marker" },
+      { id: "mates", shape: "person", x: 556, y: 180, w: 58, h: 84, label: "friends", labelAt: "below" },
+      { id: "remote", shape: "box", x: 24, y: 334, w: 226, h: 70, label: "remote cars", sub: "120 ms behind, smoothed" },
+      { id: "offline", shape: "box", x: 382, y: 334, w: 230, h: 70, label: "offline mode", sub: "same room, in the browser" },
+    ],
+    edges: [
+      { from: "you", to: "car" },
+      { from: "car", to: "server", label: "car state", lx: 222, ly: 140 },
+      { from: "mates", to: "server", both: true },
+      { from: "server", to: "remote", label: "20x a second", lx: 182, ly: 290 },
+      { from: "server", to: "offline", dashed: true, label: "no server?", lx: 462, ly: 300 },
+      { from: "shared", to: "car", dashed: true, head: false },
+      { from: "shared", to: "server", dashed: true, head: false },
+    ],
+    texts: [
+      { x: 520, y: 150, text: "rooms like PAPER-42", size: 19, rotate: -5 },
+      { x: 320, y: 432, text: "every island, car and texture is generated in code", size: 15, tone: "muted" },
     ],
   },
 

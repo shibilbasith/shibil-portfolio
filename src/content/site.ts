@@ -100,7 +100,7 @@ export type Project = {
   stack: StackItem[];
   links?: ProjectLink[];
   tint: "card" | "pen" | "marker" | "paper";
-  diagram: "agents" | "rag" | "mcp" | "exam" | "canvas";
+  diagram: "agents" | "rag" | "mcp" | "exam" | "canvas" | "race";
 };
 
 export const projects: Project[] = [
@@ -168,6 +168,28 @@ export const projects: Project[] = [
     links: [{ label: "Live demo", href: "https://colab-ai-2112-ma19.onrender.com" }],
     tint: "card",
     diagram: "canvas",
+  },
+  {
+    slug: "paper-racers",
+    title: "Paper Racers",
+    kind: "Multiplayer browser racing game",
+    summary:
+      "A miniature racing game for up to 8 friends in a browser tab, on toy islands seen from high above. Share a room link, click Ready and race.",
+    points: [
+      "Each car drives on its own player's machine. A Node WebSocket server runs the rooms and forwards every car 20 times a second; remote cars are drawn 120 ms behind, interpolated and eased so they never jump.",
+      "Track, physics and room logic are shared by the client and the server, so when no server is reachable the same room runs in the browser for solo practice.",
+      "Two islands, eight cars and every tree, road and texture generated in code with Three.js: no image or model assets. Arcade physics with drifting and mini-boosts.",
+    ],
+    stack: [
+      { name: "TypeScript", icon: "typescript" },
+      { name: "Three.js", icon: "threedotjs" },
+      { name: "Node.js", icon: "nodedotjs" },
+      { name: "WebSockets", icon: null },
+      { name: "Vite", icon: "vite" },
+    ],
+    links: [{ label: "Play it", href: "https://paper-racers.onrender.com/" }],
+    tint: "pen",
+    diagram: "race",
   },
   {
     slug: "indialens",
