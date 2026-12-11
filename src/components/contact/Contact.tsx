@@ -5,6 +5,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { BackToTop } from "./BackToTop";
 import { BouncyText } from "./BouncyText";
+import { Cloth } from "./Cloth";
 import { CopyEmail } from "./CopyEmail";
 
 const socials = [
@@ -17,7 +18,7 @@ const resumeFile = profile.resume.split("/").pop();
 export function Contact() {
   return (
     <>
-      <section id="contact" aria-label="Contact" className="relative mx-auto max-w-[1400px] overflow-x-clip px-5 pb-16 pt-16 md:px-10 md:pb-28 md:pt-32">
+      <section id="contact" aria-label="Contact" className="relative isolate mx-auto max-w-[1400px] overflow-x-clip px-5 pb-16 pt-16 md:px-10 md:pb-28 md:pt-32">
         <div aria-hidden="true" className="pointer-events-none absolute right-[2%] top-16 hidden h-[160px] w-[540px] text-pen lg:block">
           <svg viewBox="0 0 540 160" className="absolute inset-0 h-full w-full" fill="none">
             <path
@@ -33,6 +34,8 @@ export function Contact() {
             <Doodle name="plane" immediate className="size-11 rotate-[50deg]" strokeWidth={2} />
           </span>
         </div>
+
+        <Cloth />
 
         <BouncyText
           lines={["Got an idea?", "Let's build it."]}
