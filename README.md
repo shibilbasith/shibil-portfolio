@@ -1,5 +1,7 @@
 # shibil.dev portfolio
 
+**▶ Live site:** [shibil-basith.vercel.app](https://shibil-basith.vercel.app)
+
 A single-page portfolio built with Next.js 16 (static export), Tailwind v4, GSAP, Motion and roughjs.
 
 ## Run it
